@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>篮球国度 · 球迷演示站 | HOOP NATION</title>
+<meta name="description" content="NBA 主题站点：真实比分与赛程、30 支球队战绩、球员数据榜、球队与球员榜单，支持中英文切换。" />
+<link rel="preconnect" href="https://miaoda.feishu.cn" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Barlow+Condensed:wght@600;700;800&display=swap" />
+<style>
+/* ============================================================
+   0. 设计令牌 / 主题
+   ============================================================ */
+:root{
+  --bg:#06090F;
+  --bg-2:#0A0F1B;
+  --panel:#0F1524;
+  --panel-2:#151D30;
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.18);
+  --text:#EDF1F9;
+  --text-2:#C3CCDF;
+  --muted:#8391AC;
+  --red:#C8102E;
+  --red-2:#ED3A52;
+  --gold:#FDB927;
+  --blue:#1D428A;
+  --blue-2:#3E6BD6;
+  --radius:16px;
+  --radius-l:26px;
+  --shadow:0 24px 60px -24px rgba(0,0,0,.85);
+  --shadow-red:0 18px 50px -18px rgba(200,16,46,.55);
+  --wrap:1280px;
+  --ease:cubic-bezier(.22,.9,.24,1);
+  --header-h:68px;
+}
+html[data-theme="light"]{
+  --bg:#F2F5FB;
+  --bg-2:#E9EEF8;
+  --panel:#FFFFFF;
+  --panel-2:#F5F8FE;
+  --line:rgba(10,16,32,.10);
+  --line-strong:rgba(10,16,32,.2);
+  --text:#080D18;
+  --text-2:#26324C;
+  --muted:#5C6A86;
+  --shadow:0 20px 48px -26px rgba(17,32,70,.35);
+  --shadow-red:0 18px 44px -20px rgba(200,16,46,.35);
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+  transition:background .4s var(--ease),color .4s var(--ease);
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 480px at 12% -8%,rgba(29,66,138,.32),transparent 70%),
+    radial-gradient(760px 420px at 92% 6%,rgba(200,16,46,.24),transparent 72%);
+}
+html[data-theme="light"] body::before{
+  background:
+    radial-gradient(900px 480px at 12% -8%,rgba(29,66,138,.14),transparent 70%),
+    radial-gradient(760px 420px at 92% 6%,rgba(200,16,46,.1),transparent 72%);
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;}
+input,select{font:inherit;color:inherit;}
+h1,h2,h3,h4{margin:0;line-height:1.15;font-weight:900;letter-spacing:-.01em;}
+p{margin:0;}
+ul{margin:0;padding:0;list-style:none;}
+::selection{background:var(--red);color:#fff;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:var(--bg-2);}
+::-webkit-scrollbar-thumb{background:#2A3550;border-radius:99px;border:2px solid var(--bg-2);}
+::-webkit-scrollbar-thumb:hover{background:var(--red);}
+
+.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 24px;position:relative;z-index:1;}
+.mono{font-family:"Barlow Condensed","Oswald",Impact,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+
+/* ============================================================
+   1. 滚动进度条 / 顶部导航（sticky）
+   ============================================================ */
+#progress{
+  position:fixed;top:0;left:0;height:3px;width:0%;z-index:120;
+  background:linear-gradient(90deg,var(--gold),var(--red-2),var(--blue-2));
+  box-shadow:0 0 14px rgba(200,16,46,.7);
+  transition:width .1s linear;
+}
+.site-header{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  border-bottom:1px solid var(--line);
+  transition:box-shadow .3s var(--ease),background .3s var(--ease);
+}
+.site-header.is-scrolled{box-shadow:0 10px 34px -18px rgba(0,0,0,.9);}
+.header-inner{
+  display:flex;align-items:center;gap:20px;
+  height:var(--header-h);max-width:var(--wrap);margin:0 auto;padding:0 24px;
+}
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:0;}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;position:relative;
+  background:linear-gradient(145deg,var(--red),#7A0A1B);
+  box-shadow:var(--shadow-red);display:grid;place-items:center;overflow:hidden;
+}
+.brand-mark::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.4),transparent 55%);
+}
+.brand-mark svg{width:22px;height:22px;position:relative;z-index:1;stroke:#fff;fill:none;stroke-width:1.8;}
+.brand-text{display:flex;flex-direction:column;line-height:1;}
+.brand-text strong{font-family:"Barlow Condensed",Impact,sans-serif;font-size:21px;letter-spacing:.12em;font-weight:800;}
+.brand-text em{
+  font-style:normal;font-size:9.5px;letter-spacing:.34em;color:var(--muted);margin-top:3px;
+}
+.nav{display:flex;align-items:center;gap:2px;margin-left:6px;flex:1;}
+.nav-link{
+  position:relative;padding:9px 13px;border-radius:9px;font-size:14.5px;font-weight:500;color:var(--text-2);
+  transition:color .2s,background .2s;white-space:nowrap;
+}
+.nav-link::after{
+  content:"";position:absolute;left:13px;right:13px;bottom:4px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--red-2),var(--gold));
+  transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease);
+}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,.05);}
+.nav-link.active{color:var(--text);font-weight:700;}
+.nav-link.active::after{transform:scaleX(1);}
+.header-tools{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.search-box{
+  display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;
+  background:var(--panel);border:1px solid var(--line);border-radius:99px;
+  transition:border-color .25s,box-shadow .25s,width .3s var(--ease);width:186px;
+}
+.search-box:focus-within{border-color:var(--red-2);box-shadow:0 0 0 3px rgba(200,16,46,.16);width:230px;}
+.search-box svg{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:2;flex-shrink:0;}
+.search-box input{border:0;outline:0;background:none;width:100%;font-size:13.5px;}
+.search-box input::placeholder{color:var(--muted);}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);background:var(--panel);color:var(--text-2);
+  transition:all .22s var(--ease);
+}
+.icon-btn:hover{color:var(--text);border-color:var(--line-strong);transform:translateY(-1px);}
+.icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.lang-btn{
+  height:38px;min-width:48px;padding:0 12px;border-radius:99px;display:grid;place-items:center;
+  border:1px solid var(--line);background:var(--panel);color:var(--text-2);
+  font-size:12.5px;font-weight:800;letter-spacing:.06em;transition:all .22s var(--ease);
+}
+.lang-btn:hover{color:var(--gold);border-color:var(--gold);}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:40px;padding:0 20px;border-radius:99px;font-size:14px;font-weight:700;
+  transition:transform .22s var(--ease),box-shadow .22s,background .22s,color .22s;
+  white-space:nowrap;
+}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.btn-primary{background:var(--red);color:#fff;box-shadow:var(--shadow-red);}
+.btn-primary:hover{background:var(--red-2);transform:translateY(-2px);}
+.btn-ghost{border:1px solid var(--line-strong);color:var(--text);background:rgba(255,255,255,.04);}
+.btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-2px);}
+.btn-gold{background:var(--gold);color:#1A1405;}
+.btn-gold:hover{filter:brightness(1.08);transform:translateY(-2px);}
+.burger{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);place-items:center;}
+.burger span{display:block;width:17px;height:1.8px;background:var(--text);border-radius:2px;position:relative;}
+.burger span::before,.burger span::after{
+  content:"";position:absolute;left:0;width:17px;height:1.8px;background:var(--text);border-radius:2px;transition:transform .25s;
+}
+.burger span::before{top:-5.5px;} .burger span::after{top:5.5px;}
+
+/* ============================================================
+   2. 比分跑马灯
+   ============================================================ */
+.ticker{
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(200,16,46,.16),rgba(29,66,138,.14),rgba(200,16,46,.16));
+  overflow:hidden;position:relative;z-index:90;
+}
+.ticker-inner{display:flex;align-items:center;gap:0;max-width:var(--wrap);margin:0 auto;padding:0 24px;}
+.ticker-label{
+  display:flex;align-items:center;gap:7px;flex-shrink:0;
+  font-size:11px;font-weight:900;letter-spacing:.18em;color:var(--gold);
+  padding-right:16px;margin-right:16px;border-right:1px solid var(--line-strong);
+}
+.ticker-label .dot{width:6px;height:6px;border-radius:50%;background:var(--red-2);box-shadow:0 0 10px var(--red-2);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.ticker-track{flex:1;overflow:hidden;position:relative;height:42px;display:flex;align-items:center;
+  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);}
+.ticker-move{display:flex;gap:34px;width:max-content;animation:marquee 52s linear infinite;}
+.ticker-track:hover .ticker-move{animation-play-state:paused;}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick{display:flex;align-items:center;gap:9px;font-size:12.5px;white-space:nowrap;}
+.tick .tm{color:var(--text-2);font-weight:600;}
+.tick .sc{font-family:"Barlow Condensed",Impact,sans-serif;font-size:15px;font-weight:700;color:var(--text);}
+.tick .st{font-size:10px;padding:1.5px 6px;border-radius:4px;background:rgba(200,16,46,.22);color:#FF7B8A;font-weight:700;}
+.tick .st.final{background:rgba(255,255,255,.08);color:var(--muted);}
+.tick .win{color:var(--gold);}
+
+/* ============================================================
+   3. Hero 轮播
+   ============================================================ */
+.hero{position:relative;height:min(78vh,660px);min-height:520px;overflow:hidden;background:#000;}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:.65;}
+.slides{position:absolute;inset:0;z-index:1;}
+.slide{
+  position:absolute;inset:0;opacity:0;visibility:hidden;
+  transition:opacity 1s var(--ease),visibility 1s;
+}
+.slide.active{opacity:1;visibility:visible;}
+.slide-img{position:absolute;inset:0;}
+.slide-img img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 8s linear;}
+.slide.active .slide-img img{transform:scale(1.14);}
+.slide-img::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(80deg,rgba(6,9,15,.95) 8%,rgba(6,9,15,.7) 44%,rgba(6,9,15,.12) 78%),
+    linear-gradient(0deg,var(--bg) 2%,transparent 42%);
+}
+.slide-body{
+  position:relative;z-index:3;height:100%;display:flex;flex-direction:column;justify-content:center;
+  max-width:var(--wrap);margin:0 auto;padding:0 24px;
+}
+.slide-inner{max-width:640px;}
+.tag{
+  display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:99px;
+  background:rgba(200,16,46,.9);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.14em;
+  box-shadow:0 8px 22px -10px rgba(200,16,46,.9);
+}
+.tag.gold{background:rgba(253,185,39,.94);color:#1A1405;}
+.slide-title{
+  font-size:clamp(32px,5.2vw,62px);margin:18px 0 14px;letter-spacing:-.02em;
+  text-shadow:0 18px 40px rgba(0,0,0,.55);color:#fff;
+}
+.slide-desc{color:#C9D3E6;font-size:15.5px;max-width:500px;margin-bottom:26px;line-height:1.85;}
+.slide-actions{display:flex;gap:12px;flex-wrap:wrap;}
+.hero-dots{
+  position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;
+  display:flex;gap:9px;align-items:center;
+}
+.hero-dot{
+  width:26px;height:4px;border-radius:99px;background:rgba(255,255,255,.28);
+  transition:all .35s var(--ease);position:relative;overflow:hidden;
+}
+.hero-dot.active{width:48px;background:rgba(255,255,255,.32);}
+.hero-dot.active::after{
+  content:"";position:absolute;inset:0;background:var(--gold);
+  transform-origin:left;animation:dotFill 6.4s linear forwards;
+}
+@keyframes dotFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hero-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(10,15,27,.5);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(8px);color:#fff;transition:all .25s var(--ease);
+}
+.hero-arrow:hover{background:var(--red);border-color:var(--red);transform:translateY(-50%) scale(1.08);}
+.hero-arrow.prev{left:22px;} .hero-arrow.next{right:22px;}
+.hero-arrow svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ============================================================
+   4. 通用区块
+   ============================================================ */
+.section{padding:64px 0;}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px;}
+.section-head .eyebrow{
+  display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.28em;
+  color:var(--red-2);font-weight:900;margin-bottom:9px;
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--red-2);border-radius:2px;}
+.section-title{font-size:clamp(23px,2.6vw,32px);}
+.section-sub{color:var(--muted);font-size:13.5px;margin-top:8px;}
+.link-more{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--text-2);transition:gap .25s,color .25s;white-space:nowrap;}
+.link-more:hover{gap:11px;color:var(--red-2);}
+.link-more svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  transition:transform .35s var(--ease),border-color .3s,box-shadow .35s;
+  position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--line-strong);box-shadow:var(--shadow);}
+
+.note-line{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:14px;line-height:1.7;}
+.note-line b{color:var(--text-2);font-weight:700;flex-shrink:0;}
+
+.stats-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+}
+.stat-cell{background:var(--panel);padding:26px 22px;display:flex;flex-direction:column;gap:4px;}
+.stat-cell strong{font-family:"Barlow Condensed",Impact,sans-serif;font-size:40px;line-height:1;letter-spacing:.02em;
+  background:linear-gradient(180deg,var(--text),var(--muted));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.stat-cell span{font-size:12.5px;color:var(--muted);letter-spacing:.06em;}
+
+/* ============================================================
+   5. 比赛卡片 / 赛程
+   ============================================================ */
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px;}
+.game-card{
+  padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;
+  background:linear-gradient(160deg,rgba(255,255,255,.045),transparent 52%),var(--panel);
+  cursor:pointer;
+}
+.game-top{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:11px;color:var(--muted);letter-spacing:.08em;}
+.game-top .live{display:inline-flex;align-items:center;gap:6px;color:#FF7B8A;font-weight:800;}
+.game-top .live i{width:6px;height:6px;border-radius:50%;background:#FF4D67;box-shadow:0 0 9px #FF4D67;animation:blink 1.2s infinite;}
+.game-teams{display:flex;flex-direction:column;gap:11px;}
+.game-row{display:flex;align-items:center;gap:12px;}
+.crest{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;
+  font-family:"Barlow Condensed",Impact,sans-serif;font-size:13px;font-weight:800;color:#fff;
+  letter-spacing:.02em;position:relative;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 6px 16px -10px rgba(0,0,0,.9);
+}
+.crest::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 62%);}
+.game-team{flex:1;display:flex;flex-direction:column;min-width:0;gap:1px;}
+.game-team strong{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.game-team span{font-size:10.5px;color:var(--muted);letter-spacing:.05em;}
+.game-score{font-family:"Barlow Condensed",Impact,sans-serif;font-size:26px;font-weight:700;line-height:1;}
+.game-score.lose{color:var(--muted);}
+.game-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:12px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted);}
+
+.countdown{
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:space-between;
+  padding:22px 26px;border-radius:var(--radius);
+  background:linear-gradient(110deg,rgba(200,16,46,.24),rgba(29,66,138,.28));
+  border:1px solid rgba(255,255,255,.14);margin-bottom:24px;position:relative;overflow:hidden;
+}
+.countdown::after{
+  content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(253,185,39,.28),transparent 68%);
+}
+.cd-left{display:flex;flex-direction:column;gap:5px;position:relative;z-index:1;}
+.cd-left span{font-size:11px;letter-spacing:.24em;color:var(--gold);font-weight:900;}
+.cd-left strong{font-size:clamp(16px,2vw,21px);color:#fff;}
+.cd-left em{font-style:normal;font-size:12.5px;color:#DCE4F2;}
+.cd-clock{display:flex;gap:10px;position:relative;z-index:1;}
+.cd-unit{min-width:62px;padding:9px 6px;border-radius:12px;text-align:center;
+  background:rgba(6,9,15,.5);border:1px solid rgba(255,255,255,.14);}
+.cd-unit b{display:block;font-family:"Barlow Condensed",Impact,sans-serif;font-size:26px;line-height:1;font-weight:700;color:#fff;}
+.cd-unit i{font-style:normal;font-size:10px;color:var(--muted);letter-spacing:.1em;}
+
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:var(--panel);border:1px solid var(--line);flex-wrap:wrap;}
+.tab{padding:8px 18px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted);transition:all .25s var(--ease);white-space:nowrap;}
+.tab:hover{color:var(--text);}
+.tab.active{background:var(--red);color:#fff;box-shadow:0 8px 20px -12px var(--red);}
+
+/* ============================================================
+   6. 资讯
+   ============================================================ */
+.news-layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;}
+.news-hero{position:relative;border-radius:var(--radius-l);overflow:hidden;min-height:400px;display:flex;align-items:flex-end;border:1px solid var(--line);}
+.news-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease);}
+.news-hero:hover img{transform:scale(1.05);}
+.news-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,7,13,.96) 6%,rgba(4,7,13,.5) 46%,transparent 78%);}
+.news-hero-body{position:relative;z-index:2;padding:30px;display:flex;flex-direction:column;gap:11px;}
+.news-hero-body h3{font-size:clamp(19px,2.2vw,27px);line-height:1.35;max-width:560px;color:#fff;}
+.news-hero-body p{color:#C2CCDE;font-size:13.5px;max-width:520px;}
+.news-meta{display:flex;align-items:center;gap:12px;font-size:11.5px;color:#93A0B8;flex-wrap:wrap;}
+.pill{padding:2.5px 9px;border-radius:99px;background:rgba(200,16,46,.9);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.08em;}
+.pill.blue{background:rgba(29,66,138,.92);}
+.pill.gold{background:rgba(253,185,39,.94);color:#1A1405;}
+.news-side{display:grid;gap:12px;align-content:start;}
+.news-mini{display:flex;gap:13px;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+  transition:all .3s var(--ease);cursor:pointer;}
+.news-mini:hover{transform:translateX(4px);border-color:var(--line-strong);background:var(--panel-2);}
+.news-mini .thumb{width:88px;height:66px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--bg-2);}
+.news-mini .thumb img{width:100%;height:100%;object-fit:cover;}
+.news-mini-body{display:flex;flex-direction:column;gap:6px;min-width:0;justify-content:center;}
+.news-mini-body strong{font-size:13.5px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.news-mini-body span{font-size:11px;color:var(--muted);}
+
+.news-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;}
+.news-card{cursor:pointer;display:flex;flex-direction:column;}
+.news-card .cover{aspect-ratio:16/10;overflow:hidden;background:var(--bg-2);}
+.news-card .cover img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease);}
+.news-card:hover .cover img{transform:scale(1.06);}
+.news-card .content{padding:16px 18px 18px;display:flex;flex-direction:column;gap:9px;}
+.news-card h4{font-size:15.5px;line-height:1.45;font-weight:700;}
+.news-card p{font-size:12.5px;color:var(--muted);line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* ============================================================
+   7. 数据榜
+   ============================================================ */
+.leader-wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:start;}
+.leader-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+.leader-row{
+  display:flex;align-items:center;gap:14px;padding:14px 18px;
+  border-bottom:1px solid var(--line);transition:background .25s;position:relative;
+}
+.leader-row:last-child{border-bottom:0;}
+.leader-row:hover{background:var(--panel-2);}
+.leader-rank{font-family:"Barlow Condensed",Impact,sans-serif;font-size:17px;font-weight:700;color:var(--muted);width:22px;flex-shrink:0;}
+.leader-row:nth-child(1) .leader-rank{color:var(--gold);}
+.leader-row:nth-child(2) .leader-rank{color:#C7D2E4;}
+.leader-row:nth-child(3) .leader-rank{color:#C08A5A;}
+.avatar{
+  width:42px;height:42px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+  font-size:13px;font-weight:800;color:#fff;position:relative;overflow:hidden;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28);
+}
+.avatar::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.4),transparent 62%);}
+.leader-name{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.leader-name strong{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.leader-name span{font-size:11px;color:var(--muted);letter-spacing:.04em;}
+.leader-val{font-family:"Barlow Condensed",Impact,sans-serif;font-size:23px;font-weight:700;color:var(--gold);}
+.leader-val small{font-size:11px;color:var(--muted);font-weight:400;margin-left:3px;}
+
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;}
+.bars h4{font-size:14px;margin-bottom:4px;}
+.bars .bars-sub{font-size:11.5px;color:var(--muted);margin-bottom:20px;}
+.bar-item{margin-bottom:15px;}
+.bar-item:last-child{margin-bottom:0;}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;gap:10px;}
+.bar-label b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bar-label span{color:var(--muted);font-family:"Barlow Condensed",sans-serif;font-size:14px;flex-shrink:0;}
+.bar-track{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;width:0;transition:width 1s var(--ease);
+  background:linear-gradient(90deg,var(--red),var(--red-2));}
+.bar-fill.gold{background:linear-gradient(90deg,#B98A12,var(--gold));}
+.bar-fill.blue{background:linear-gradient(90deg,var(--blue),var(--blue-2));}
+
+/* ============================================================
+   8. 球队
+   ============================================================ */
+.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:14px;}
+.teams-grid.cols-3{grid-template-columns:repeat(3,1fr);}
+@media (max-width:900px){.teams-grid.cols-3{grid-template-columns:repeat(2,1fr);}}
+.team-card{
+  padding:20px 18px;display:flex;flex-direction:column;gap:14px;cursor:pointer;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),transparent 60%),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);position:relative;overflow:hidden;
+  transition:transform .35s var(--ease),box-shadow .35s,border-color .3s;
+}
+.team-card::before{
+  content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;
+  background:var(--tc,#C8102E);opacity:.16;transition:opacity .35s,transform .5s var(--ease);
+}
+.team-card:hover{transform:translateY(-6px);border-color:var(--line-strong);box-shadow:var(--shadow);}
+.team-card:hover::before{opacity:.3;transform:scale(1.35);}
+.team-card .crest{width:54px;height:54px;border-radius:15px;font-size:16px;}
+.team-card h4{font-size:15.5px;}
+.team-card .city{font-size:10.5px;color:var(--muted);letter-spacing:.18em;margin-bottom:3px;display:block;text-transform:uppercase;}
+.team-record{display:flex;align-items:baseline;gap:5px;font-family:"Barlow Condensed",Impact,sans-serif;flex-wrap:wrap;}
+.team-record b{font-size:22px;font-weight:700;}
+.team-record span{font-size:11px;color:var(--muted);font-family:"Noto Sans SC",sans-serif;}
+.team-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.team-tags i{font-style:normal;font-size:10.5px;padding:2px 8px;border-radius:5px;
+  background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line);}
+
+/* ============================================================
+   9. 视频
+   ============================================================ */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:16px;}
+.video-card{cursor:pointer;overflow:hidden;}
+.video-thumb{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000;}
+.video-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease);opacity:.92;filter:brightness(1.12) saturate(1.04);}
+.video-card:hover .video-thumb img{transform:scale(1.07);opacity:1;}
+.video-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 58%);}
+.play-btn{
+  position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;
+  display:grid;place-items:center;z-index:2;background:rgba(200,16,46,.92);
+  box-shadow:0 0 0 0 rgba(200,16,46,.6);transition:transform .3s var(--ease);
+}
+.video-card:hover .play-btn{transform:scale(1.1);animation:pulse 1.8s infinite;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}70%{box-shadow:0 0 0 18px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
+.play-btn svg{width:18px;height:18px;fill:#fff;margin-left:3px;}
+.video-dur{position:absolute;right:10px;bottom:10px;z-index:2;font-size:11px;padding:2px 7px;border-radius:5px;
+  background:rgba(0,0,0,.75);color:#fff;font-family:"Barlow Condensed",sans-serif;letter-spacing:.04em;}
+.video-meta{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px;}
+.video-meta strong{font-size:14px;line-height:1.45;font-weight:700;}
+.video-meta span{font-size:11.5px;color:var(--muted);}
+
+/* ============================================================
+   10. 表格
+   ============================================================ */
+.table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{
+  text-align:left;padding:13px 16px;font-size:11px;letter-spacing:.12em;color:var(--muted);
+  font-weight:700;background:var(--panel-2);border-bottom:1px solid var(--line);white-space:nowrap;
+  cursor:pointer;user-select:none;transition:color .2s;
+}
+thead th:hover{color:var(--text);}
+thead th.sorted{color:var(--gold);}
+thead th .arw{opacity:.45;font-size:9px;margin-left:4px;}
+tbody tr{border-bottom:1px solid var(--line);transition:background .2s;}
+tbody tr:last-child{border-bottom:0;}
+tbody tr:hover{background:var(--panel-2);}
+tbody td{padding:12px 16px;white-space:nowrap;}
+td.num{font-family:"Barlow Condensed",Impact,sans-serif;font-size:16px;font-weight:600;}
+td.rank{color:var(--muted);font-family:"Barlow Condensed",sans-serif;font-size:15px;}
+.player-cell{display:flex;align-items:center;gap:10px;}
+.player-cell .avatar{width:34px;height:34px;font-size:11px;}
+.mini-bar{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;}
+.mini-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--red-2));}
+tbody tr:first-child .mini-bar i{background:linear-gradient(90deg,#B98A12,var(--gold));}
+
+/* ============================================================
+   11. 页脚
+   ============================================================ */
+.site-footer{border-top:1px solid var(--line);background:linear-gradient(180deg,transparent,rgba(0,0,0,.35));padding:52px 0 26px;margin-top:20px;position:relative;z-index:1;}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:34px;margin-bottom:36px;}
+.footer-brand p{font-size:12.5px;color:var(--muted);max-width:300px;line-height:1.9;margin-top:14px;}
+.footer-col h5{font-size:12px;letter-spacing:.16em;color:var(--text);margin:0 0 14px;font-weight:800;}
+.footer-col a{display:block;font-size:12.5px;color:var(--muted);padding:4px 0;transition:color .2s,transform .2s;}
+.footer-col a:hover{color:var(--gold);transform:translateX(3px);}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-top:20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);}
+.socials{display:flex;gap:8px;}
+.socials a{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);
+  transition:all .25s var(--ease);}
+.socials a:hover{background:var(--red);border-color:var(--red);color:#fff;transform:translateY(-2px);}
+.socials svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;}
+
+/* ============================================================
+   12. 弹窗 / Toast / 回到顶部
+   ============================================================ */
+.modal-mask{
+  position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:24px;
+  background:rgba(3,6,12,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.modal-mask.open{display:grid;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:620px;max-height:86vh;overflow:auto;border-radius:var(--radius-l);
+  background:var(--panel);border:1px solid var(--line-strong);box-shadow:0 40px 100px -30px rgba(0,0,0,.95);
+  animation:modalIn .4s var(--ease);
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+  padding:22px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;
+  background:var(--panel);z-index:2;
+}
+.modal-head h3{font-size:18px;}
+.modal-head p{font-size:12px;color:var(--muted);margin-top:5px;}
+.modal-close{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);flex-shrink:0;}
+.modal-close:hover{background:var(--red);color:#fff;}
+.modal-close svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;}
+.modal-body{padding:24px;}
+
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:300;
+  padding:11px 20px;border-radius:99px;background:var(--panel);border:1px solid var(--line-strong);
+  font-size:13px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:all .35s var(--ease);display:flex;align-items:center;gap:9px;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.toast .tdot{width:7px;height:7px;border-radius:50%;background:var(--gold);}
+
+#toTop{
+  position:fixed;right:22px;bottom:24px;z-index:109;width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;background:var(--panel);border:1px solid var(--line-strong);
+  color:var(--text);opacity:0;visibility:hidden;transform:translateY(14px);
+  transition:all .35s var(--ease);box-shadow:var(--shadow);
+}
+#toTop.show{opacity:1;visibility:visible;transform:none;}
+#toTop:hover{background:var(--red);border-color:var(--red);color:#fff;}
+#toTop svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ============================================================
+   12.5 分区竞速 / 小型榜单 / CTA / 排名徽章
+   ============================================================ */
+.race-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.race-card{
+  position:relative;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius-l);overflow:hidden;
+  transition:transform .35s var(--ease),border-color .3s,box-shadow .35s;
+}
+.race-card:hover{transform:translateY(-3px);border-color:var(--line-strong);box-shadow:var(--shadow);}
+.race-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--red-2),var(--gold));}
+.race-card.west::before{background:linear-gradient(90deg,var(--blue-2),#8FB4FF);}
+.race-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 22px 10px;}
+.race-head h3{font-family:"Barlow Condensed",Impact,sans-serif;font-size:17px;letter-spacing:.12em;}
+.race-head span{font-size:11px;color:var(--muted);letter-spacing:.1em;}
+.race-table{width:100%;border-collapse:collapse;font-size:12.8px;margin-top:2px;}
+.race-table th{
+  font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:800;
+  padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;
+}
+.race-table th:first-child,.race-table th:nth-child(2){text-align:left;}
+.race-table td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);text-align:right;white-space:nowrap;}
+.race-table td:first-child,.race-table td:nth-child(2){text-align:left;}
+.race-table tbody tr{transition:background .2s;}
+.race-table tbody tr:hover{background:var(--panel-2);}
+.race-table tbody tr:last-child td{border-bottom:0;}
+.race-team{display:flex;align-items:center;gap:8px;min-width:0;}
+.race-team b{font-weight:700;font-size:12.8px;overflow:hidden;text-overflow:ellipsis;}
+.race-seed{font-family:"Barlow Condensed";font-size:11px;color:var(--muted);width:12px;flex-shrink:0;}
+.race-gb{color:var(--muted);font-size:11.5px;}
+.race-bar{width:72px;height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;display:inline-block;vertical-align:middle;}
+.race-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red-2),var(--gold));}
+.west .race-bar i{background:linear-gradient(90deg,var(--blue-2),#8FB4FF);}
+html[data-theme="light"] .race-table td{border-bottom-color:rgba(10,16,32,.06);}
+html[data-theme="light"] .race-bar{background:rgba(10,16,32,.08);}
+
+.mini-boards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.mini-board{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 10px;
+  transition:transform .35s var(--ease),border-color .3s;}
+.mini-board:hover{transform:translateY(-3px);border-color:var(--line-strong);}
+.mini-board h4{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:11px;letter-spacing:.16em;color:var(--muted);font-family:"Barlow Condensed",Impact,sans-serif;
+  margin-bottom:10px;
+}
+.mini-board h4 em{font-style:normal;color:var(--gold);font-size:11px;letter-spacing:.1em;}
+.mini-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:13px;}
+.mini-row:last-child{border-bottom:0;}
+.mini-row .mr-idx{font-family:"Barlow Condensed";font-size:11px;color:var(--muted);width:12px;}
+.mini-row .mr-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mini-row .mr-tm{font-size:10.5px;color:var(--muted);letter-spacing:.08em;}
+.mini-row .mr-v{font-family:"Barlow Condensed";font-size:15px;font-weight:700;color:var(--gold);}
+html[data-theme="light"] .mini-row{border-bottom-color:rgba(10,16,32,.07);}
+
+.cta-band{
+  position:relative;overflow:hidden;border-radius:var(--radius-l);border:1px solid var(--line);
+  background:linear-gradient(115deg,rgba(200,16,46,.2),rgba(29,66,138,.24) 62%,rgba(253,185,39,.14));
+  padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap;
+}
+.cta-band::after{
+  content:"";position:absolute;right:-50px;top:-70px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(253,185,39,.2),transparent 68%);pointer-events:none;
+}
+.cta-band h3{font-size:clamp(20px,2.4vw,28px);letter-spacing:-.01em;}
+.cta-band p{color:var(--text-2);font-size:13.5px;margin-top:8px;max-width:560px;line-height:1.8;}
+.cta-band .cta-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1;}
+
+.rank-badge{
+  display:inline-grid;place-items:center;width:28px;height:24px;border-radius:7px;
+  font-family:"Barlow Condensed",Impact,sans-serif;font-size:13px;font-weight:800;letter-spacing:.04em;
+  background:rgba(255,255,255,.06);color:var(--text-2);transition:transform .22s var(--ease);
+}
+.rank-badge.g1{background:linear-gradient(145deg,#FFD866,#B98A12);color:#241B03;}
+.rank-badge.g2{background:linear-gradient(145deg,#E5EBF6,#8C99B0);color:#101623;}
+.rank-badge.g3{background:linear-gradient(145deg,#E7AC72,#8A5A2B);color:#1E1206;}
+tbody tr:hover .rank-badge{transform:scale(1.08);}
+html[data-theme="light"] .rank-badge{background:rgba(10,16,32,.07);}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;}
+.chip{
+  height:32px;padding:0 14px;border-radius:99px;font-size:12.5px;font-weight:600;
+  color:var(--muted);border:1px solid var(--line);background:var(--panel);
+  transition:all .22s var(--ease);
+}
+.chip:hover{color:var(--text);border-color:var(--line-strong);}
+.chip.active{color:#fff;background:var(--red);border-color:var(--red);box-shadow:var(--shadow-red);}
+.chip.active.gold{background:var(--gold);border-color:var(--gold);color:#1A1405;box-shadow:none;}
+
+.gold-v{color:var(--gold);}
+.skip-link{
+  position:fixed;left:14px;top:-60px;z-index:200;padding:10px 16px;border-radius:10px;
+  background:var(--gold);color:#1A1405;font-size:13px;font-weight:800;
+  transition:top .25s var(--ease);
+}
+.skip-link:focus{top:14px;}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px;}
+.modal-score{font-size:38px;font-weight:700;color:var(--gold);}
+html[data-theme="light"] .gold-v,
+html[data-theme="light"] .modal-score,
+html[data-theme="light"] .leader-val,
+html[data-theme="light"] .mr-v,
+html[data-theme="light"] .mini-board h4 em,
+html[data-theme="light"] .vote-total b,
+html[data-theme="light"] .leader-row:nth-child(1) .leader-rank,
+html[data-theme="light"] thead th.sorted{color:#A9760B;}
+html[data-theme="light"] .tick .win{color:#A9760B;}
+html[data-theme="light"] .countdown{
+  background:linear-gradient(110deg,rgba(200,16,46,.12),rgba(29,66,138,.14));
+  border-color:rgba(10,16,32,.14);
+}
+html[data-theme="light"] .cd-left strong{color:var(--text);}
+html[data-theme="light"] .cd-left em{color:var(--text-2);}
+html[data-theme="light"] .cd-left span{color:#A9760B;}
+html[data-theme="light"] .cd-unit{background:#080D18;border-color:#080D18;}
+
+@media (max-width:900px){
+  .race-grid{grid-template-columns:1fr;}
+  .mini-boards{grid-template-columns:1fr;}
+  .cta-band{padding:28px 24px;}
+}
+@media (max-width:640px){
+  .race-table th,.race-table td{padding:8px 8px;}
+  .race-bar{width:46px;}
+}
+
+/* ============================================================
+   13. 动画 / 响应式
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+.reveal.in{opacity:1;transform:none;}
+.view-enter{animation:viewIn .45s var(--ease);}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:13.5px;}
+.empty strong{display:block;color:var(--text);font-size:16px;margin-bottom:8px;}
+
+@media (max-width:1100px){
+  .leader-wrap{grid-template-columns:1fr;}
+  .news-layout{grid-template-columns:1fr;}
+  .news-hero{min-height:320px;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:900px){
+  .nav{display:none;}
+  .search-box{display:none;}
+  .burger{display:grid;}
+  .nav.open{
+    display:flex;flex-direction:column;align-items:stretch;gap:2px;
+    position:absolute;left:0;right:0;top:var(--header-h);padding:12px 18px 18px;
+    background:var(--bg-2);border-bottom:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .nav.open .nav-link{padding:12px 14px;border-radius:10px;}
+  .nav.open .nav-link::after{display:none;}
+  .stats-strip{grid-template-columns:1fr 1fr;}
+  .hero{height:min(84vh,540px);min-height:450px;padding:0;}
+  .slide-body{padding:40px 24px 66px;justify-content:flex-end;}
+  .slide-title{font-size:clamp(30px,7.6vw,40px);}
+  .hero-dots{bottom:18px;}
+  .hero-arrow{display:none;}
+  .cd-clock{gap:7px;}
+  .cd-unit{min-width:54px;}
+}
+@media (max-width:640px){
+  .section{padding:44px 0;}
+  .wrap{padding:0 16px;}
+  .ticker-label{display:none;}
+  .header-inner{padding:0 16px;gap:8px;}
+  .brand-text em{display:none;}
+  .slide-desc{font-size:14px;}
+  .teams-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .team-card{padding:14px 12px;gap:10px;}
+  .team-card .crest{width:42px;height:42px;font-size:13px;}
+  .game-score{font-size:22px;}
+  .countdown{padding:18px;}
+  .footer-grid{grid-template-columns:1fr;}
+  .footer-bottom{justify-content:center;text-align:center;}
+  #toTop{right:14px;bottom:22px;width:42px;height:42px;}
+  table{font-size:12.5px;}
+  thead th,tbody td{padding:10px 10px;}
+  .player-cell .avatar{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
+}
+
+/* ============================================================
+   13.5 球员个人展示页
+   ============================================================ */
+.pq-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:#05080E;}
+.pq-bg{position:absolute;inset:0;}
+.pq-bg img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 74%;opacity:.9;
+  -webkit-mask-image:none;mask-image:none;
+}
+.pq-bg::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(700px 380px at 82% 8%,rgba(200,16,46,.26),transparent 72%),
+    linear-gradient(90deg,#05080E 0%,rgba(5,8,14,.9) 34%,rgba(5,8,14,.42) 72%,rgba(5,8,14,.7) 100%);
+}
+.pq-inner{position:relative;z-index:2;min-height:430px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-top:64px;padding-bottom:56px;}
+.pq-main{max-width:640px;}
+.pq-name{
+  font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;letter-spacing:.02em;
+  font-size:clamp(52px,8.4vw,104px);line-height:.88;color:#fff;text-transform:uppercase;
+  margin:14px 0 6px;text-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.pq-name span{display:block;color:transparent;-webkit-text-stroke:1.6px rgba(255,255,255,.72);}
+.pq-cn{font-size:14px;letter-spacing:.36em;color:var(--gold);margin-bottom:16px;}
+.pq-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;letter-spacing:.16em;color:#C9D3E6;}
+.pq-meta .num-tag{
+  display:inline-grid;place-items:center;height:26px;padding:0 10px;border-radius:7px;
+  font-family:"Barlow Condensed";font-size:16px;font-weight:800;letter-spacing:.06em;
+  background:var(--red);color:#fff;box-shadow:0 10px 24px -12px rgba(200,16,46,.9);
+}
+.pq-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px;}
+.pq-tags span{
+  font-size:11px;font-weight:700;letter-spacing:.1em;padding:5px 11px;border-radius:99px;
+  border:1px solid rgba(255,255,255,.22);color:#DCE4F2;background:rgba(255,255,255,.05);
+}
+.pq-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.pq-num{
+  font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:.78;
+  font-size:clamp(120px,20vw,260px);color:transparent;-webkit-text-stroke:2px rgba(253,185,39,.55);
+  user-select:none;flex-shrink:0;
+}
+.pq-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+.pq-stat{background:var(--panel);padding:20px 16px;}
+.pq-stat strong{display:block;font-family:"Barlow Condensed",Impact,sans-serif;font-size:30px;line-height:1;color:var(--text);}
+.pq-stat span{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:7px;}
+.pq-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:18px;align-items:start;}
+.panel-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;}
+.panel-box h3{font-size:16px;margin-bottom:4px;}
+.panel-box .sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+#skillRadar{width:100%;height:340px;display:block;}
+.kv-facts{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:9px;}
+.kv-facts div{display:flex;justify-content:space-between;gap:12px;font-size:13px;}
+.kv-facts span{color:var(--muted);}
+.kv-facts b{font-family:var(--mono);font-weight:600;}
+.kv-timeline{position:relative;margin-top:8px;padding-left:24px;}
+.kv-timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--red-2),var(--gold),transparent);}
+.kv-item{position:relative;padding:0 0 20px;}
+.kv-item::before{
+  content:"";position:absolute;left:-24px;top:5px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(253,185,39,.14);
+}
+.kv-item b{font-family:"Barlow Condensed",Impact,sans-serif;font-size:15px;letter-spacing:.08em;color:var(--gold);}
+.kv-item strong{display:block;font-size:13.5px;margin:3px 0 3px;}
+.kv-item span{font-size:12.5px;color:var(--muted);line-height:1.75;display:block;}
+.moment-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;}
+.moment{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  transition:transform .35s var(--ease),border-color .3s,box-shadow .35s;
+}
+.moment:hover{transform:translateY(-4px);border-color:var(--line-strong);box-shadow:var(--shadow);}
+.moment em{font-style:normal;font-family:"Barlow Condensed";font-size:12px;letter-spacing:.18em;color:var(--red-2);font-weight:700;}
+.moment h4{font-size:15px;margin:8px 0 6px;}
+.moment p{font-size:12.5px;color:var(--muted);line-height:1.8;}
+html[data-theme="light"] .pq-hero{background:#0A0F1B;}
+html[data-theme="light"] .pq-name{color:#fff;}
+
+@media (max-width:900px){
+  .pq-inner{padding-top:40px;padding-bottom:36px;}
+  .pq-num{display:none;}
+  .pq-stats{grid-template-columns:repeat(3,1fr);}
+  .pq-grid{grid-template-columns:1fr;}
+  #skillRadar{height:300px;}
+  .pq-bg{width:100%;}
+  .pq-bg img{object-position:50% 34%;opacity:.5;-webkit-mask-image:none;mask-image:none;}
+}
+
+/* ============================================================
+   14. Fan Zone：表单 / 投票 / Canvas 图表（jQuery 驱动）
+   ============================================================ */
+.fz-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start;}
+.form-card{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:15px;border:0;padding:0;}
+.field > label,.field > legend{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--text-2);padding:0;margin-bottom:2px;}
+.field .hint{font-size:11px;color:var(--muted);font-weight:400;letter-spacing:0;}
+.input,.select,.textarea{
+  width:100%;padding:10px 13px;border-radius:10px;background:var(--bg-2);
+  border:1px solid var(--line);outline:none;font-size:13.5px;
+  transition:border-color .2s,box-shadow .2s;
+}
+html[data-theme="light"] .input,html[data-theme="light"] .select,html[data-theme="light"] .textarea{background:#fff;}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--red-2);box-shadow:0 0 0 3px rgba(200,16,46,.16);}
+.textarea{resize:vertical;min-height:84px;line-height:1.7;}
+.field.invalid .input,.field.invalid .select,.field.invalid .textarea{border-color:#FF4D67;box-shadow:0 0 0 3px rgba(255,77,103,.16);}
+.err{display:none;font-size:11.5px;color:#FF7B8A;font-weight:600;}
+.field.invalid .err{display:block;}
+.choice-row{display:flex;flex-wrap:wrap;gap:8px;}
+.choice{
+  position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;
+  border-radius:99px;border:1px solid var(--line);background:var(--bg-2);
+  font-size:12.5px;cursor:pointer;transition:all .2s var(--ease);
+}
+html[data-theme="light"] .choice{background:#fff;}
+.choice input{accent-color:var(--red);width:14px;height:14px;margin:0;}
+.choice:hover{border-color:var(--line-strong);}
+.choice.on{border-color:var(--red-2);background:rgba(200,16,46,.12);font-weight:600;}
+.form-actions{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap;}
+.counter{font-size:11px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;}
+.form-ok{
+  display:none;margin-top:14px;padding:12px 14px;border-radius:12px;
+  background:rgba(46,180,120,.14);border:1px solid rgba(46,180,120,.42);
+  font-size:12.5px;color:#7BE0B0;line-height:1.7;
+}
+.chart-card{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);}
+.chart-card h4{font-size:14px;}
+.chart-card .sub{font-size:11.5px;color:var(--muted);margin:5px 0 12px;line-height:1.7;}
+#voteChart{width:100%;height:230px;display:block;}
+.vote-total{display:flex;gap:18px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);flex-wrap:wrap;}
+.vote-total div{display:flex;flex-direction:column;gap:2px;}
+.vote-total b{font-family:"Barlow Condensed",Impact,sans-serif;font-size:22px;line-height:1;color:var(--gold);}
+.vote-total span{font-size:11px;color:var(--muted);}
+.tag-sample{font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.08);color:var(--muted);margin-left:6px;}
+@media (max-width:900px){
+  .fz-grid{grid-template-columns:1fr;}
+  #voteChart{height:210px;}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#view">Skip to content</a>
+<div id="progress"></div>
+
+<!-- ============================================================
+     顶部导航：静态文案走 data-zh / data-en
+     ============================================================ -->
+<header class="site-header" id="header">
+  <div class="header-inner">
+    <a class="brand" href="#/home" aria-label="HOOP NATION">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3 12h18M12 3v18M5.6 5.6c3 2.4 3 10.4 0 12.8M18.4 5.6c-3 2.4-3 10.4 0 12.8"></path>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>HOOP NATION</strong>
+        <em data-zh="球迷演示站" data-en="FAN-MADE DEMO">球迷演示站</em>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a class="nav-link" href="#/home" data-route="home"><span data-zh="首页" data-en="Home">首页</span></a>
+      <a class="nav-link" href="#/schedule" data-route="schedule"><span data-zh="赛程比分" data-en="Scores">赛程比分</span></a>
+      <a class="nav-link" href="#/teams" data-route="teams"><span data-zh="球队" data-en="Teams">球队</span></a>
+      <a class="nav-link" href="#/players" data-route="players"><span data-zh="数据榜" data-en="Stats">数据榜</span></a>
+      <a class="nav-link" href="#/kyrie" data-route="kyrie"><span data-zh="我的最爱" data-en="My Favorite">我的最爱</span></a>
+      <a class="nav-link" href="#/vote" data-route="vote"><span data-zh="互动" data-en="Fan Zone">互动</span></a>
+    </nav>
+
+    <div class="header-tools">
+      <label class="search-box" aria-label="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5" stroke-linecap="round"></path></svg>
+        <input id="globalSearch" type="search" data-ph-zh="搜索球队 / 球员" data-ph-en="Search teams / players" placeholder="搜索球队 / 球员" autocomplete="off" />
+      </label>
+      <button class="lang-btn" id="langBtn" aria-label="switch language"><span id="langLabel">EN</span></button>
+      <button class="icon-btn" id="themeBtn" aria-label="theme" title="Theme">
+        <svg viewBox="0 0 24 24" id="themeIcon" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+      </button>
+      <button class="burger" id="burger" aria-label="menu" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- 比分跑马灯 -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <div class="ticker-label"><i class="dot"></i><span>SCOREBOARD</span></div>
+    <div class="ticker-track"><div class="ticker-move" id="tickerTrack"></div></div>
+  </div>
+</div>
+
+<main id="view" role="main"></main>
+
+<!-- 页脚 -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#/home">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3 12h18M12 3v18M5.6 5.6c3 2.4 3 10.4 0 12.8M18.4 5.6c-3 2.4-3 10.4 0 12.8"></path>
+            </svg>
+          </span>
+          <span class="brand-text"><strong>HOOP NATION</strong><em data-zh="球迷演示站" data-en="FAN-MADE DEMO">球迷演示站</em></span>
+        </a>
+        <p data-zh="一个用纯 HTML / CSS / JavaScript 搭建的 NBA 主题站点。比分与球员数据来自公开赛果，更新至 2026 年 12 月 15 日。"
+           data-en="An NBA fan site built with pure HTML / CSS / JavaScript. Scores and player stats come from public game data, updated 15 Dec 2026.">一个用纯 HTML / CSS / JavaScript 搭建的 NBA 主题站点。比分与球员数据来自公开赛果，更新至 2026 年 12 月 15 日。</p>
+        <div class="socials" style="margin-top:16px">
+          <a href="#/home" aria-label="weibo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8 14c1 1.6 5.4 1.2 5.4-1.2 0-1.4-1.6-1.6-2.6-1.2"></path></svg></a>
+          <a href="#/players" aria-label="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" stroke-linecap="round"></path></svg></a>
+          <a href="#/vote" aria-label="vote"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5 data-zh="赛事" data-en="GAMES">赛事</h5>
+        <a href="#/schedule" data-zh="赛程与比分" data-en="Scores &amp; schedule">赛程与比分</a>
+        <a href="#/players" data-zh="数据排行" data-en="Stat leaders">数据排行</a>
+        <a href="#/teams" data-zh="球队名录" data-en="Team directory">球队名录</a>
+        <a href="#/vote" data-zh="互动投票" data-en="Fan zone">互动投票</a>
+      </div>
+      <div class="footer-col">
+        <h5 data-zh="站点" data-en="SITE">站点</h5>
+        <a href="#/home" data-zh="首页" data-en="Home">首页</a>
+        <a href="#/players" data-zh="得分榜" data-en="Scoring leaders">得分榜</a>
+        <a href="#/players" data-zh="助攻榜" data-en="Assist leaders">助攻榜</a>
+        <a href="#/teams" data-zh="东部 / 西部" data-en="East / West">东部 / 西部</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-zh="© 2026 HOOP NATION · 课程演示项目，比分与战绩来自公开赛果；与 NBA 及其关联机构无关，未获其认可或授权。"
+            data-en="© 2026 HOOP NATION · Academic project. Scores come from public sources. Not affiliated with, endorsed by, or licensed by the NBA.">© 2026 HOOP NATION · 课程演示项目，比分与战绩来自公开赛果；与 NBA 及其关联机构无关，未获其认可或授权。</span>
+      <span data-zh="数据更新 2026-12-15 · HTML5 · CSS · JavaScript · jQuery · Table · Canvas · Forms"
+            data-en="Updated 2026-12-15 · HTML5 · CSS · JavaScript · jQuery · Table · Canvas · Forms">数据更新 2026-12-15 · HTML5 · CSS · JavaScript · jQuery · Table · Canvas · Forms</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"><i class="tdot"></i><span id="toastText"></span></div>
+<button id="toTop" aria-label="top">
+  <svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+
+<script src="https://fastly.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script>window.jQuery || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"><\/script>');</script>
+<script>
+/* ============================================================
+   PART 0 · 语言
+   ============================================================ */
+/* 默认英文（面向英文演示），用户手动切换后记住选择 */
+let LANG = localStorage.getItem('hoop_lang') || 'en';
+const tr = (zh, en) => (LANG === 'zh' ? zh : en);
+const DIV_EN = { '大西洋':'Atlantic', '中部':'Central', '东南':'Southeast', '西北':'Northwest', '太平洋':'Pacific', '西南':'Southwest' };
+const divOf = t => (LANG === 'zh' ? t.div : (DIV_EN[t.div] || t.div));
+const timeOf = s => (LANG === 'zh' ? s : String(s).replace('今天', 'Today'));
+const periodOf = p => (LANG === 'zh' ? p : String(p).replace('第四节', 'Q4').replace('第三节', 'Q3').replace('第二节', 'Q2').replace('第一节', 'Q1'));
+const viewCount = s => {
+  if (LANG === 'zh') return s;
+  const m = String(s).match(/([\d.]+)\s*万/);
+  return m ? Math.round(parseFloat(m[1]) * 10) + 'K' : s;
+};
+const nm = o => (LANG === 'zh' ? o.name : (o.nameEn || o.name));
+const cityOf = o => (LANG === 'zh' ? o.city : (o.cityEn || o.city));
+const fullName = o => (LANG === 'zh' ? o.city + o.name : (o.cityEn + ' ' + o.nameEn));
+const arenaOf = o => (LANG === 'zh' ? o.arena : (o.arenaEn || o.arena));
+const confName = c => (c === '东' ? tr('东部', 'East') : tr('西部', 'West'));
+
+/* ============================================================
+   PART 1 · 数据层（真实赛果，更新至 2026-12-15）
+   ============================================================ */
+const TEAMS = [
+  // 东部 · 大西洋
+  { city:'费城', cityEn:'Philadelphia', name:'76人', nameEn:'76ers', abbr:'PHI', conf:'东', div:'大西洋', color:'#006BB6', color2:'#ED174C', arena:'富国银行中心', arenaEn:'Wells Fargo Center', w:18, l:8, titles:3 },
+  { city:'波士顿', cityEn:'Boston', name:'凯尔特人', nameEn:'Celtics', abbr:'BOS', conf:'东', div:'大西洋', color:'#007A33', color2:'#BA9653', arena:'TD 花园球馆', arenaEn:'TD Garden', w:17, l:8, titles:18 },
+  { city:'纽约', cityEn:'New York', name:'尼克斯', nameEn:'Knicks', abbr:'NYK', conf:'东', div:'大西洋', color:'#F58426', color2:'#006BB6', arena:'麦迪逊广场花园', arenaEn:'Madison Square Garden', w:13, l:12, titles:2 },
+  { city:'布鲁克林', cityEn:'Brooklyn', name:'篮网', nameEn:'Nets', abbr:'BKN', conf:'东', div:'大西洋', color:'#1A1A1A', color2:'#C9CDD2', arena:'巴克莱中心', arenaEn:'Barclays Center', w:8, l:16, titles:0 },
+  { city:'多伦多', cityEn:'Toronto', name:'猛龙', nameEn:'Raptors', abbr:'TOR', conf:'东', div:'大西洋', color:'#CE1141', color2:'#4B4B4B', arena:'丰业银行球馆', arenaEn:'Scotiabank Arena', w:10, l:14, titles:1 },
+  // 东部 · 中部
+  { city:'芝加哥', cityEn:'Chicago', name:'公牛', nameEn:'Bulls', abbr:'CHI', conf:'东', div:'中部', color:'#CE1141', color2:'#3C3C3C', arena:'联合中心', arenaEn:'United Center', w:10, l:14, titles:6 },
+  { city:'克利夫兰', cityEn:'Cleveland', name:'骑士', nameEn:'Cavaliers', abbr:'CLE', conf:'东', div:'中部', color:'#860038', color2:'#FDBB30', arena:'火箭球馆', arenaEn:'Rocket Arena', w:10, l:15, titles:1 },
+  { city:'底特律', cityEn:'Detroit', name:'活塞', nameEn:'Pistons', abbr:'DET', conf:'东', div:'中部', color:'#C8102E', color2:'#1D42BA', arena:'小凯撒球馆', arenaEn:'Little Caesars Arena', w:15, l:9, titles:3 },
+  { city:'印第安纳', cityEn:'Indiana', name:'步行者', nameEn:'Pacers', abbr:'IND', conf:'东', div:'中部', color:'#002D62', color2:'#FDBB30', arena:'盖恩布里奇球馆', arenaEn:'Gainbridge Fieldhouse', w:10, l:15, titles:0 },
+  { city:'密尔沃基', cityEn:'Milwaukee', name:'雄鹿', nameEn:'Bucks', abbr:'MIL', conf:'东', div:'中部', color:'#00471B', color2:'#EEE1C6', arena:'论坛球馆', arenaEn:'Fiserv Forum', w:5, l:21, titles:2 },
+  // 东部 · 东南
+  { city:'亚特兰大', cityEn:'Atlanta', name:'老鹰', nameEn:'Hawks', abbr:'ATL', conf:'东', div:'东南', color:'#E03A3E', color2:'#C1D32F', arena:'州立农场球馆', arenaEn:'State Farm Arena', w:15, l:9, titles:1 },
+  { city:'夏洛特', cityEn:'Charlotte', name:'黄蜂', nameEn:'Hornets', abbr:'CHA', conf:'东', div:'东南', color:'#1D1160', color2:'#00788C', arena:'光谱中心', arenaEn:'Spectrum Center', w:6, l:17, titles:0 },
+  { city:'迈阿密', cityEn:'Miami', name:'热火', nameEn:'Heat', abbr:'MIA', conf:'东', div:'东南', color:'#98002E', color2:'#F9A01B', arena:'卡塞亚中心', arenaEn:'Kaseya Center', w:16, l:8, titles:3 },
+  { city:'奥兰多', cityEn:'Orlando', name:'魔术', nameEn:'Magic', abbr:'ORL', conf:'东', div:'东南', color:'#0077C0', color2:'#C4CED4', arena:'起亚中心', arenaEn:'Kia Center', w:12, l:11, titles:0 },
+  { city:'华盛顿', cityEn:'Washington', name:'奇才', nameEn:'Wizards', abbr:'WAS', conf:'东', div:'东南', color:'#002B5C', color2:'#E31837', arena:'第一资本球馆', arenaEn:'Capital One Arena', w:9, l:16, titles:1 },
+  // 西部 · 西北
+  { city:'丹佛', cityEn:'Denver', name:'掘金', nameEn:'Nuggets', abbr:'DEN', conf:'西', div:'西北', color:'#0E2240', color2:'#FEC524', arena:'球馆', arenaEn:'Ball Arena', w:13, l:10, titles:1 },
+  { city:'明尼苏达', cityEn:'Minnesota', name:'森林狼', nameEn:'Timberwolves', abbr:'MIN', conf:'西', div:'西北', color:'#0C2340', color2:'#236192', arena:'标靶中心', arenaEn:'Target Center', w:19, l:7, titles:0 },
+  { city:'俄克拉荷马城', cityEn:'Oklahoma City', name:'雷霆', nameEn:'Thunder', abbr:'OKC', conf:'西', div:'西北', color:'#007AC1', color2:'#EF3B24', arena:'Paycom 中心', arenaEn:'Paycom Center', w:13, l:12, titles:1 },
+  { city:'波特兰', cityEn:'Portland', name:'开拓者', nameEn:'Trail Blazers', abbr:'POR', conf:'西', div:'西北', color:'#E03A3E', color2:'#E3E4E6', arena:'摩达中心', arenaEn:'Moda Center', w:15, l:10, titles:1 },
+  { city:'犹他', cityEn:'Utah', name:'爵士', nameEn:'Jazz', abbr:'UTA', conf:'西', div:'西北', color:'#002B5C', color2:'#F9A01B', arena:'三角洲中心', arenaEn:'Delta Center', w:7, l:19, titles:0 },
+  // 西部 · 太平洋
+  { city:'金州', cityEn:'Golden State', name:'勇士', nameEn:'Warriors', abbr:'GSW', conf:'西', div:'太平洋', color:'#1D428A', color2:'#FFC72C', arena:'大通中心', arenaEn:'Chase Center', w:14, l:10, titles:7 },
+  { city:'洛杉矶', cityEn:'Los Angeles', name:'湖人', nameEn:'Lakers', abbr:'LAL', conf:'西', div:'太平洋', color:'#552583', color2:'#FDB927', arena:'Crypto.com 球馆', arenaEn:'Crypto.com Arena', w:18, l:6, titles:17 },
+  { city:'洛杉矶', cityEn:'LA', name:'快船', nameEn:'Clippers', abbr:'LAC', conf:'西', div:'太平洋', color:'#C8102E', color2:'#1D428A', arena:'Intuit Dome', arenaEn:'Intuit Dome', w:5, l:19, titles:0 },
+  { city:'菲尼克斯', cityEn:'Phoenix', name:'太阳', nameEn:'Suns', abbr:'PHX', conf:'西', div:'太平洋', color:'#1D1160', color2:'#E56020', arena:'足迹中心', arenaEn:'Footprint Center', w:10, l:14, titles:0 },
+  { city:'萨克拉门托', cityEn:'Sacramento', name:'国王', nameEn:'Kings', abbr:'SAC', conf:'西', div:'太平洋', color:'#5A2D81', color2:'#63727A', arena:'金州一号中心', arenaEn:'Golden 1 Center', w:3, l:21, titles:1 },
+  // 西部 · 西南
+  { city:'达拉斯', cityEn:'Dallas', name:'独行侠', nameEn:'Mavericks', abbr:'DAL', conf:'西', div:'西南', color:'#00538C', color2:'#B8C4CA', arena:'美国航空中心', arenaEn:'American Airlines Center', w:13, l:10, titles:1 },
+  { city:'休斯顿', cityEn:'Houston', name:'火箭', nameEn:'Rockets', abbr:'HOU', conf:'西', div:'西南', color:'#CE1141', color2:'#1A1A1A', arena:'丰田中心', arenaEn:'Toyota Center', w:19, l:6, titles:2 },
+  { city:'孟菲斯', cityEn:'Memphis', name:'灰熊', nameEn:'Grizzlies', abbr:'MEM', conf:'西', div:'西南', color:'#5D76A9', color2:'#12173F', arena:'联邦快递球馆', arenaEn:'FedExForum', w:17, l:9, titles:0 },
+  { city:'新奥尔良', cityEn:'New Orleans', name:'鹈鹕', nameEn:'Pelicans', abbr:'NOP', conf:'西', div:'西南', color:'#0C2340', color2:'#85714D', arena:'冰沙王中心', arenaEn:'Smoothie King Center', w:8, l:18, titles:0 },
+  { city:'圣安东尼奥', cityEn:'San Antonio', name:'马刺', nameEn:'Spurs', abbr:'SAS', conf:'西', div:'西南', color:'#5D6E75', color2:'#C4CED4', arena:'Frost Bank 中心', arenaEn:'Frost Bank Center', w:21, l:5, titles:5 }
+];
+
+/* 2026-12-15 北京时间赛程与赛果 */
+const GAMES = [
+  { home:'MEM', away:'GSW', hs:129, as:120, state:'live', period:'第四节 03:05', tip:'09:00', date:'12/15' },
+  { home:'CHI', away:'MIA', hs:120, as:125, state:'live', period:'第四节 00:04', tip:'09:00', date:'12/15' },
+  { home:'HOU', away:'NYK', hs:79,  as:88,  state:'live', period:'第三节 00:34', tip:'09:30', date:'12/15' },
+  { home:'DAL', away:'MIL', hs:119, as:104, state:'final', period:'', tip:'09:00', date:'12/15' },
+  { home:'BOS', away:'WAS', hs:134, as:103, state:'final', period:'', tip:'08:30', date:'12/15' },
+  { home:'CHA', away:'TOR', hs:110, as:99,  state:'final', period:'', tip:'08:00', date:'12/15' },
+  { home:'DET', away:'BKN', hs:106, as:108, state:'final', period:'', tip:'08:00', date:'12/15' },
+  { home:'ORL', away:'PHI', hs:133, as:101, state:'final', period:'', tip:'08:00', date:'12/15' }
+];
+
+/* 待开赛（北京时间） */
+const UPCOMING = [
+  { home:'CLE', away:'SAS', iso:'2026-12-16T09:00:00+08:00', tip:'09:00', date:'12/16' },
+  { home:'POR', away:'DEN', iso:'2026-12-16T12:00:00+08:00', tip:'12:00', date:'12/16' },
+  { home:'DET', away:'PHX', iso:'2026-12-17T08:00:00+08:00', tip:'08:00', date:'12/17' }
+];
+
+/* 数据榜（截至 2026-12-14） */
+const LEADERS = {
+  pts: [
+    { name:'卢卡·东契奇', nameEn:'Luka Dončić', team:'LAL', gp:21, v:35.9 },
+    { name:'维克托·文班亚马', nameEn:'Victor Wembanyama', team:'SAS', gp:24, v:32.2 },
+    { name:'谢伊·吉尔杰斯-亚历山大', nameEn:'Shai Gilgeous-Alexander', team:'OKC', gp:24, v:31.3 },
+    { name:'斯科蒂·巴恩斯', nameEn:'Scottie Barnes', team:'TOR', gp:18, v:28.7 },
+    { name:'扬尼斯·阿德托昆博', nameEn:'Giannis Antetokounmpo', team:'MIA', gp:22, v:27.9 },
+    { name:'杰森·塔图姆', nameEn:'Jayson Tatum', team:'BOS', gp:23, v:26.7 },
+    { name:'多诺万·米切尔', nameEn:'Donovan Mitchell', team:'CLE', gp:24, v:25.6 },
+    { name:'达柳斯·阿卡夫', nameEn:'Darius Acuff Jr.', team:'SAC', gp:24, v:25.5 }
+  ],
+  reb: [
+    { name:'卡尔-安东尼·唐斯', nameEn:'Karl-Anthony Towns', team:'NYK', gp:23, v:13.2 },
+    { name:'多曼塔斯·萨博尼斯', nameEn:'Domantas Sabonis', team:'SAC', gp:23, v:13.1 },
+    { name:'扬尼斯·阿德托昆博', nameEn:'Giannis Antetokounmpo', team:'MIA', gp:22, v:12.6 },
+    { name:'维克托·文班亚马', nameEn:'Victor Wembanyama', team:'SAS', gp:24, v:12.3 },
+    { name:'多诺万·克林根', nameEn:'Donovan Clingan', team:'POR', gp:null, v:11.2 },
+    { name:'尼古拉·约基奇', nameEn:'Nikola Jokić', team:'DEN', gp:null, v:11.2 }
+  ],
+  ast: [
+    { name:'约什·吉迪', nameEn:'Josh Giddey', team:'CHI', gp:18, v:9.0 },
+    { name:'特雷·杨', nameEn:'Trae Young', team:'WAS', gp:24, v:8.9 },
+    { name:'尼古拉·约基奇', nameEn:'Nikola Jokić', team:'DEN', gp:null, v:8.9 },
+    { name:'达维昂·米切尔', nameEn:'Davion Mitchell', team:'MIA', gp:15, v:8.6 },
+    { name:'卢卡·东契奇', nameEn:'Luka Dončić', team:'LAL', gp:21, v:7.9 },
+    { name:'弗朗茨·瓦格纳', nameEn:'Franz Wagner', team:'ORL', gp:23, v:7.7 },
+    { name:'伊曼纽尔·奎克利', nameEn:'Immanuel Quickley', team:'TOR', gp:null, v:7.6 },
+    { name:'阿尔佩伦·申京', nameEn:'Alperen Şengün', team:'HOU', gp:null, v:7.5 }
+  ],
+  three: [
+    { name:'斯蒂芬·库里', nameEn:'Stephen Curry', team:'GSW', gp:13, v:4.7 },
+    { name:'卢卡·东契奇', nameEn:'Luka Dončić', team:'LAL', gp:21, v:4.6 },
+    { name:'德斯蒙德·贝恩', nameEn:'Desmond Bane', team:'ORL', gp:22, v:4.1 },
+    { name:'达柳斯·阿卡夫', nameEn:'Darius Acuff Jr.', team:'SAC', gp:24, v:3.1 },
+    { name:'杰森·塔图姆', nameEn:'Jayson Tatum', team:'BOS', gp:23, v:2.9 },
+    { name:'布兰登·米勒', nameEn:'Brandon Miller', team:'CHA', gp:21, v:2.8 }
+  ]
+};
+
+/* ============================================================
+   PART 2 · 工具
+   ============================================================ */
+const IMG = {
+  HERO: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PJv3bp4bFoUXbHxThEucu3GMnEh',
+  BALL: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UPcibMnLQouOfjxJReuc6kDxnGf',
+  ARENA: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QezrbtePaobfuux0sj7cAbnanOf',
+  DUNK: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NxEsbMYaho7RezxcMMTcUk0cnQW',
+  KYRIE: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QezrbtePaobfuux0sj7cAbnanOf',
+  TACTICS: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ErypbgJZLoy7eFxQYtKcNwu9nLc',
+  LOCKER: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CnUrbFhD9oIp1uxBv8scn3U6nfh'
+};
+const pic = k => IMG[String(k).replace(/^IMG_/, '')] || '';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const teamBy = ab => TEAMS.find(t => t.abbr === ab) || { abbr:ab, city:'', cityEn:'', name:ab, nameEn:ab, color:'#444', color2:'#888', arena:'', arenaEn:'', w:0, l:0 };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const pct = t => (t.w / (t.w + t.l) * 100);
+
+function crest(ab, size) {
+  const t = teamBy(ab);
+  return `<span class="crest" style="background:linear-gradient(145deg,${t.color},${t.color2});${size ? `width:${size}px;height:${size}px;` : ''}"><span>${esc(ab)}</span></span>`;
+}
+function avatarOf(zh, en, ab) {
+  const t = teamBy(ab);
+  const src = LANG === 'zh' ? zh : en;
+  const initials = src.replace(/[·\-\s]/g, '').slice(-2);
+  return `<span class="avatar" style="background:linear-gradient(145deg,${t.color},${t.color2})"><span>${esc(initials)}</span></span>`;
+}
+function rankInConf(t) {
+  const list = TEAMS.filter(x => x.conf === t.conf).sort((a, b) => pct(b) - pct(a));
+  return list.findIndex(x => x.abbr === t.abbr) + 1;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  $('#toastText').textContent = msg;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2000);
+}
+
+let lastFocused = null;
+function openModal(html) {
+  lastFocused = document.activeElement;
+  $('#modalBox').innerHTML = html;
+  $('#modalMask').classList.add('open');
+  $('#modalMask').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  const c = $('#modalBox .modal-close');
+  if (c) c.focus();
+}
+function closeModal() {
+  $('#modalMask').classList.remove('open');
+  $('#modalMask').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (lastFocused && lastFocused.focus) lastFocused.focus();
+}
+function bindModalClose() {
+  const b = $('#modalBox .modal-close');
+  if (b) b.addEventListener('click', closeModal);
+}
+$('#modalMask').addEventListener('click', e => { if (e.target.id === 'modalMask') closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#modalMask').classList.contains('open')) closeModal();
+});
+
+const headerEl = $('#header');
+function onScroll() {
+  const st = window.scrollY;
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  $('#progress').style.width = (h > 0 ? (st / h) * 100 : 0) + '%';
+  headerEl.classList.toggle('is-scrolled', st > 8);
+  $('#toTop').classList.toggle('show', st > 520);
+}
+window.addEventListener('scroll', onScroll, { passive:true });
+$('#toTop').addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+
+/* 主题 */
+const SUN = '<circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" stroke-linecap="round"></path>';
+const MOON = '<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>';
+function applyTheme(mode) {
+  document.documentElement.setAttribute('data-theme', mode);
+  localStorage.setItem('hoop_theme', mode);
+  $('#themeIcon').innerHTML = mode === 'dark' ? MOON : SUN;
+}
+applyTheme(localStorage.getItem('hoop_theme') || 'dark');
+$('#themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  toast(next === 'dark' ? tr('已切换到夜间模式', 'Dark mode on') : tr('已切换到日间模式', 'Light mode on'));
+});
+
+/* 语言切换 */
+function applyLang() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  $$('[data-zh]').forEach(el => {
+    const v = el.dataset[LANG === 'zh' ? 'zh' : 'en'];
+    if (v != null) el.innerHTML = v;
+  });
+  $$('[data-ph-zh]').forEach(el => {
+    el.placeholder = el.dataset[LANG === 'zh' ? 'phZh' : 'phEn'] || el.placeholder;
+  });
+  $('#langLabel').textContent = LANG === 'zh' ? 'EN' : '中文';
+}
+$('#langBtn').addEventListener('click', () => {
+  LANG = LANG === 'zh' ? 'en' : 'zh';
+  localStorage.setItem('hoop_lang', LANG);
+  applyLang();
+  renderTicker();
+  render();
+  toast(LANG === 'zh' ? '已切换为中文' : 'Switched to English');
+});
+
+/* 菜单 */
+const burger = $('#burger'), navEl = $('#nav');
+burger.addEventListener('click', () => {
+  const open = navEl.classList.toggle('open');
+  burger.setAttribute('aria-expanded', String(open));
+});
+navEl.addEventListener('click', e => {
+  if (e.target.closest('.nav-link')) { navEl.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
+});
+
+/* 入场动画 */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealObserver.unobserve(en.target); } });
+}, { threshold:.12, rootMargin:'0px 0px -40px 0px' });
+function observeReveals() {
+  $$('.reveal:not(.in)').forEach((el, i) => {
+    el.style.transitionDelay = Math.min(i * 45, 260) + 'ms';
+    revealObserver.observe(el);
+  });
+}
+
+/* ============================================================
+   PART 3 · 跑马灯
+   ============================================================ */
+function renderTicker() {
+  const items = GAMES.map(g => {
+    const live = g.state === 'live';
+    const hw = g.hs > g.as ? 'win' : '', aw = g.as > g.hs ? 'win' : '';
+    return `<a class="tick" href="#/schedule">
+      <span class="tm">${g.away}</span>
+      <span class="sc"><span class="${aw}">${g.as}</span> : <span class="${hw}">${g.hs}</span></span>
+      <span class="tm">${g.home}</span>
+      <span class="st ${live ? '' : 'final'}">${live ? 'LIVE' : tr('完场', 'FINAL')}</span>
+    </a>`;
+  }).join('');
+  $('#tickerTrack').innerHTML = items + items;
+}
+
+/* ============================================================
+   PART 4 · 首页
+   ============================================================ */
+const SLIDES = [
+  { img:'IMG_HERO', tag:['头条焦点','TOP STORY'],
+    title:['绿军加冕，赛季首个奖杯落定','Celtics crowned: the first trophy is decided'],
+    desc:['凯尔特人在 NBA Cup 决赛击败马刺夺冠，塔图姆当选锦标赛 MVP。常规赛继续，东部第二的位置也刚刚守住。',
+          'Boston beat San Antonio in the NBA Cup final with Jayson Tatum named MVP — and they have just held on to second in the East.'],
+    cta:['查看赛程','View schedule'], href:'#/schedule' },
+  { img:'IMG_BALL', tag:['今日赛果','TODAY'],
+    title:['八场战罢，三场仍在进行','Eight games, three still live'],
+    desc:['灰熊与勇士、公牛与热火都已打到末节读秒，火箭与尼克斯还在第三节纠缠。',
+          'Grizzlies–Warriors and Bulls–Heat are inside the final minute, while Rockets–Knicks is still in the third.'],
+    cta:['进入比分页','Open scoreboard'], href:'#/schedule' },
+  { img:'IMG_ARENA', tag:['数据榜','STAT LEADERS'],
+    title:['东契奇场均 35.9 分领跑','Dončić leads the league at 35.9 a night'],
+    desc:['文班亚马 32.2 分、12.3 篮板、3.7 盖帽三线开花；库里仍以场均 4.7 记三分占据远投榜首位。',
+          'Wembanyama is at 32.2 points, 12.3 boards and 3.7 blocks, while Curry still leads shooters at 4.7 threes per game.'],
+    cta:['查看数据榜','See the rankings'], href:'#/players' }
+];
+
+function viewHome() {
+  const top5 = LEADERS.pts.slice(0, 5);
+  const maxV = top5[0].v, base = top5[4].v * 0.9;
+  const today = GAMES.slice(0, 4);
+
+  return `
+  <section class="hero" id="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="slides" id="slides">
+      ${SLIDES.map((s, i) => `
+        <div class="slide ${i === 0 ? 'active' : ''}" data-i="${i}">
+          <div class="slide-img"><img src="${pic(s.img)}" alt="" ${i === 0 ? '' : 'loading="lazy"'} /></div>
+          <div class="slide-body">
+            <div class="slide-inner">
+              <span class="tag ${i === 1 ? 'gold' : ''}">${esc(tr(s.tag[0], s.tag[1]))}</span>
+              <h1 class="slide-title">${esc(tr(s.title[0], s.title[1]))}</h1>
+              <p class="slide-desc">${esc(tr(s.desc[0], s.desc[1]))}</p>
+              <div class="slide-actions">
+                <a class="btn btn-primary" href="${s.href}">${esc(tr(s.cta[0], s.cta[1]))}
+                  <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </a>
+                <a class="btn btn-ghost" href="#/teams">${tr('浏览球队','Browse teams')}</a>
+              </div>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <button class="hero-arrow prev" id="heroPrev" aria-label="prev">
+      <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <button class="hero-arrow next" id="heroNext" aria-label="next">
+      <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <div class="hero-dots" id="heroDots">
+      ${SLIDES.map((_, i) => `<button class="hero-dot ${i === 0 ? 'active' : ''}" data-go="${i}" aria-label="${i + 1}"></button>`).join('')}
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="section" style="padding-top:42px">
+      <div class="stats-strip reveal">
+        <div class="stat-cell"><strong class="mono" data-num="30">30</strong><span>${tr('支球队 · 东西部各 15 支','teams · 15 per conference')}</span></div>
+        <div class="stat-cell"><strong class="mono" data-num="82">82</strong><span>${tr('场常规赛 · 每队赛程','games per team, regular season')}</span></div>
+        <div class="stat-cell"><strong class="mono">21-5</strong><span>${tr('西部第一马刺的战绩','best record: Spurs 21-5')}</span></div>
+        <div class="stat-cell"><strong class="mono" data-num="8">8</strong><span>${tr('今日比赛场次（北京时间）','games today (UTC+8)')}</span></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:8px">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow"><span>TODAY'S GAMES</span></div>
+          <h2 class="section-title">${tr('今日比赛','Today\'s games')}</h2>
+          <p class="section-sub">${tr('2026 年 12 月 15 日 · 北京时间 · 三场进行中','15 Dec 2026 · UTC+8 · three games live')}</p>
+        </div>
+        <a class="link-more" href="#/schedule"><span>${tr('全部赛程','All games')}</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+      <div class="games-grid">${today.map(g => gameCard(g)).join('')}</div>
+      <div class="note-line"><b>${tr('数据说明','Data note')}</b><span>${tr('比分取自公开赛果快照（北京时间 11:30），进行中的比赛数字仍会变化。','Scores are a snapshot at 11:30 UTC+8; live games are still updating.')}</span></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow"><span>STAT LEADERS</span></div>
+          <h2 class="section-title">${tr('数据之王','Stat leaders')}</h2>
+          <p class="section-sub">${tr('得分榜前五 · 截至 12 月 14 日','Top five scorers · through 14 Dec')}</p>
+        </div>
+        <a class="link-more" href="#/players"><span>${tr('完整榜单','Full rankings')}</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+      <div class="leader-wrap">
+        <div class="leader-list reveal">
+          ${top5.map((p, i) => `
+            <div class="leader-row">
+              <span class="leader-rank mono">${pad2(i + 1)}</span>
+              ${avatarOf(p.name, p.nameEn, p.team)}
+              <span class="leader-name"><strong>${esc(tr(p.name, p.nameEn))}</strong><span>${esc(fullName(teamBy(p.team)))} · ${p.gp} ${tr('场','GP')}</span></span>
+              <span class="leader-val mono">${p.v.toFixed(1)}<small>${tr('分','PPG')}</small></span>
+            </div>`).join('')}
+        </div>
+        <div class="bars reveal">
+          <h4>${tr('得分效率对比','Scoring comparison')}</h4>
+          <p class="bars-sub">${tr('场均得分 · 前五名','Points per game · top five')}</p>
+          ${top5.map((p, i) => `
+            <div class="bar-item">
+              <div class="bar-label"><b>${esc(tr(p.name, p.nameEn))}</b><span class="mono">${p.v.toFixed(1)}</span></div>
+              <div class="bar-track"><div class="bar-fill ${i === 0 ? 'gold' : i === 1 ? 'blue' : ''}" data-w="${(((p.v - base) / (maxV - base)) * 100).toFixed(1)}"></div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow"><span>TEAMS</span></div>
+          <h2 class="section-title">${tr('焦点球队','Featured teams')}</h2>
+        </div>
+        <a class="link-more" href="#/teams"><span>${tr('全部 30 支','All 30 teams')}</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+      <div class="teams-grid cols-3">
+        ${['SAS','BOS','PHI','HOU','LAL','MIA'].map(ab => teamCard(teamBy(ab))).join('')}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow"><span>CONFERENCE RACE</span></div>
+          <h2 class="section-title">${tr('分区战况','Conference race')}</h2>
+          <p class="section-sub">${tr('东西部前六 · 按胜率排序 · 截至 12 月 14 日','Top six in each conference by win percentage · through 14 Dec')}</p>
+        </div>
+        <a class="link-more" href="#/teams"><span>${tr('全部 30 支','All 30 teams')}</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+      <div class="race-grid">${raceCard('东')}${raceCard('西')}</div>
+      <div class="note-line"><b>${tr('胜差口径','Games behind')}</b><span>${tr('胜差 =（领跑者胜场 − 本队胜场 + 本队负场 − 领跑者负场）÷ 2，表格用分区前六的胜率排序生成。','GB = (leader wins − team wins + team losses − leader losses) ÷ 2, generated from the top six by win percentage.')}</span></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow"><span>MORE LEADERS</span></div>
+          <h2 class="section-title">${tr('其他榜单','Other leaderboards')}</h2>
+          <p class="section-sub">${tr('篮板 / 助攻 / 三分 前四名','Top four in rebounds, assists and threes')}</p>
+        </div>
+        <a class="link-more" href="#/players"><span>${tr('完整榜单','Full rankings')}</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+      <div class="mini-boards">
+        ${miniBoard('reb', '篮板','REBOUNDS','RPG')}
+        ${miniBoard('ast', '助攻','ASSISTS','APG')}
+        ${miniBoard('three', '三分','THREES','3PM')}
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="cta-band reveal">
+        <div>
+          <h3>${tr('本周 MVP，由你决定','You pick this week\'s MVP')}</h3>
+          <p>${tr('进入互动区投出你的一票：表单校验、结果表格与票数图表全部实时生成，数据只存在你自己的浏览器里。','Head to the Fan Zone and cast your vote — validation, the results table and the vote chart all run live, and your data stays in your browser.')}</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-gold" href="#/vote">${tr('去投票','Vote now')}</a>
+          <a class="btn btn-ghost" href="#/players">${tr('先看数据榜','See the rankings')}</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="countdown reveal">
+        <div class="cd-left">
+          <span>NEXT GAME</span>
+          <strong id="cdTitle">--</strong>
+          <em id="cdMeta">--</em>
+        </div>
+        <div class="cd-clock">
+          <div class="cd-unit"><b class="mono" id="cdD">--</b><i>DAYS</i></div>
+          <div class="cd-unit"><b class="mono" id="cdH">--</b><i>HRS</i></div>
+          <div class="cd-unit"><b class="mono" id="cdM">--</b><i>MIN</i></div>
+          <div class="cd-unit"><b class="mono" id="cdS">--</b><i>SEC</i></div>
+        </div>
+        <a class="btn btn-gold" href="#/schedule">${tr('赛程详情','Schedule')}</a>
+      </div>
+    </section>
+  </div>`;
+}
+
+function confBoard(conf) {
+  return TEAMS.filter(t => t.conf === conf).slice().sort((a, b) => pct(b) - pct(a)).slice(0, 6);
+}
+function raceCard(conf) {
+  const list = confBoard(conf), lead = list[0];
+  const cn = conf === '东' ? '东部' : '西部';
+  return `
+  <div class="race-card reveal ${conf === '西' ? 'west' : ''}">
+    <div class="race-head">
+      <h3>${conf === '东' ? 'EASTERN CONFERENCE' : 'WESTERN CONFERENCE'}</h3>
+      <span>${conf === '东' ? tr('东部前六','East top six') : tr('西部前六','West top six')}</span>
+    </div>
+    <table class="race-table">
+      <thead><tr>
+        <th style="width:30px">#</th><th>${tr('球队','Team')}</th>
+        <th style="width:62px">${tr('胜-负','W-L')}</th><th style="width:58px">${tr('胜率','PCT')}</th>
+        <th style="width:52px">${tr('胜差','GB')}</th><th style="width:84px">${tr('进度','Scale')}</th>
+      </tr></thead>
+      <tbody>
+        ${list.map((t, i) => {
+          const gb = ((lead.w - t.w) + (t.l - lead.l)) / 2;
+          return `<tr>
+            <td><span class="race-seed">${pad2(i + 1)}</span></td>
+            <td><span class="race-team">${crest(t.abbr, 22)}<b>${esc(nm(t))}</b></span></td>
+            <td class="mono">${t.w}-${t.l}</td>
+            <td class="mono">${pct(t).toFixed(1)}</td>
+            <td class="race-gb mono">${gb === 0 ? '—' : gb.toFixed(1)}</td>
+            <td><span class="race-bar"><i style="width:${pct(t).toFixed(1)}%"></i></span></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+function miniBoard(cat, zh, en, unit) {
+  const rows = (LEADERS[cat] || []).slice(0, 4);
+  return `
+  <div class="mini-board reveal">
+    <h4><span>${LANG === 'zh' ? zh : en}</span><em>${unit}</em></h4>
+    ${rows.map((p, i) => `
+      <div class="mini-row">
+        <span class="mr-idx">${pad2(i + 1)}</span>
+        ${avatarOf(p.name, p.nameEn, p.team)}
+        <span class="mr-nm">${esc(tr(p.name, p.nameEn))}</span>
+        <span class="mr-tm">${esc(p.team)}</span>
+        <span class="mr-v">${p.v.toFixed(1)}</span>
+      </div>`).join('')}
+  </div>`;
+}
+
+function gameCard(g) {
+  const h = teamBy(g.home), a = teamBy(g.away);
+  const live = g.state === 'live';
+  const played = g.state !== 'upcoming';
+  const hs = played ? g.hs : '—', as = played ? g.as : '—';
+  return `
+  <article class="card game-card reveal" data-game="${g.home}-${g.away}" role="button" tabindex="0">
+    <div class="game-top">
+      ${live
+        ? `<span class="live"><i></i><span>LIVE · ${esc(periodOf(g.period))}</span></span>`
+        : `<span>${played ? tr('完场','Final') + ' · ' + g.date : g.date + ' ' + g.tip}</span>`}
+      <span>${esc(arenaOf(h))}</span>
+    </div>
+    <div class="game-teams">
+      <div class="game-row">
+        ${crest(g.home)}
+        <span class="game-team"><strong>${esc(fullName(h))}</strong><span>${h.abbr} · ${h.w}-${h.l} · ${tr('主','HOME')}</span></span>
+        <span class="game-score mono ${played && g.hs < g.as ? 'lose' : ''}">${hs}</span>
+      </div>
+      <div class="game-row">
+        ${crest(g.away)}
+        <span class="game-team"><strong>${esc(fullName(a))}</strong><span>${a.abbr} · ${a.w}-${a.l} · ${tr('客','AWAY')}</span></span>
+        <span class="game-score mono ${played && g.as < g.hs ? 'lose' : ''}">${as}</span>
+      </div>
+    </div>
+    <div class="game-foot">
+      <span>${esc(arenaOf(h))}</span>
+      <span>${live ? tr('进行中', 'In progress') : played ? tr('比赛结束','Final') : tr('未开始','Upcoming')}</span>
+    </div>
+  </article>`;
+}
+
+function teamCard(t) {
+  return `
+  <article class="card team-card reveal" data-team="${esc(t.abbr)}" style="--tc:${t.color}" tabindex="0" role="button">
+    ${crest(t.abbr)}
+    <div>
+      <span class="city">${esc(cityOf(t))}</span>
+      <h4>${esc(nm(t))}</h4>
+    </div>
+    <div class="team-record"><b class="mono">${t.w}-${t.l}</b><span>${confName(t.conf)} · ${tr('第','seed')} ${rankInConf(t)}</span></div>
+    <div class="team-tags"><i>${esc(arenaOf(t))}</i>${t.titles ? `<i>${t.titles} ${tr('次总冠军','titles')}</i>` : ''}</div>
+  </article>`;
+}
+
+/* ============================================================
+   PART 4.5 · Fan Zone（jQuery 表单 + 表格 + Canvas 图表）
+   ============================================================ */
+const VOTE_KEY = 'hoop_votes';
+const FZ_TAGS = [
+  { k:'scores', zh:'赛程比分', en:'Scores' },
+  { k:'teams',  zh:'球队名录', en:'Teams' },
+  { k:'stats',  zh:'数据榜单', en:'Stats' },
+  { k:'vote',   zh:'互动投票', en:'Fan zone' },
+  { k:'theme',  zh:'主题与搜索', en:'Theme & search' }
+];
+const FZ_CANDS = () => LEADERS.pts.slice(0, 5);
+const seedVote = (h, name, email, team, mvp, tags, comment) => ({
+  id: Date.now() - h * 3600000, name, email, team, mvp, tags, comment,
+  ts: Date.now() - h * 3600000, sample: true
+});
+const SEED_VOTES = [
+  seedVote(2,  'Chen Yu',   'ch***@163.com',  'SAS', 'Victor Wembanyama',        ['scores','stats'],   'Wemby is unreal this season.'),
+  seedVote(5,  'Li Moran',  'li***@qq.com',   'BOS', 'Jayson Tatum',             ['scores','vote','theme'], 'Celtics for the repeat.'),
+  seedVote(9,  'Wang Zhe',  'wa***@gmail.com','LAL', 'Luka Dončić',              ['stats','theme'],    '35.9 a night is ridiculous.'),
+  seedVote(20, 'Zhou Xin',  'zh***@126.com',  'OKC', 'Shai Gilgeous-Alexander',  ['teams','stats'],    'SGA keeps getting better.'),
+  seedVote(30, 'Aisha K.',  'ai***@outlook.com','MIA','Giannis Antetokounmpo',  ['teams','vote'],     'Giannis in Miami still feels new.'),
+  seedVote(44, 'Tang Ke',   'ta***@163.com',  'SAS', 'Victor Wembanyama',        ['scores','teams','stats'], 'Spurs at 21-5 — did not see that coming.')
+];
+
+function votesLoad() {
+  try {
+    const raw = localStorage.getItem(VOTE_KEY);
+    if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; }
+  } catch (e) {}
+  votesSave(SEED_VOTES);
+  return SEED_VOTES.slice();
+}
+function votesSave(list) {
+  try { localStorage.setItem(VOTE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+const maskEmail = v => {
+  const s = String(v || '');
+  const at = s.indexOf('@');
+  if (at < 1) return '***';
+  return s.slice(0, 2) + '***' + s.slice(at);
+};
+const voteTime = ts => {
+  const d = new Date(ts);
+  return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+};
+function roundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, h / 2, w / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+}
+
+function viewVote() {
+  return `
+  <div class="wrap">
+    <section class="section" style="padding-bottom:20px">
+      <div class="eyebrow"><span>FAN ZONE</span></div>
+      <h2 class="section-title" style="font-size:clamp(28px,4vw,42px)">${tr('互动投票','Fan zone')}</h2>
+      <p class="section-sub">${tr('用表单投出你的一周 MVP：客户端校验 → localStorage 存储 → 表格汇总 → Canvas 图表',
+                                 'Vote your MVP of the week: client-side validation → localStorage → a results table → a canvas chart')}</p>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="fz-grid">
+        <form class="form-card" id="voteForm" novalidate>
+          <div class="field" data-f="name">
+            <label for="vfName">${tr('你的昵称','Display name')} <span class="hint">${tr('至少 2 个字符','at least 2 characters')}</span></label>
+            <input class="input" id="vfName" name="name" type="text" maxlength="24" autocomplete="nickname"
+                   placeholder="${tr('例如：篮球小王','e.g. Hoop Fan')}" data-ph-zh="例如：篮球小王" data-ph-en="e.g. Hoop Fan" />
+            <small class="err">${tr('请填写至少 2 个字符的昵称','Please enter at least 2 characters')}</small>
+          </div>
+
+          <div class="field" data-f="email">
+            <label for="vfEmail">${tr('邮箱','Email')} <span class="hint">${tr('仅保存在本地，展示时会打码','stored locally, masked on display')}</span></label>
+            <input class="input" id="vfEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
+            <small class="err">${tr('请输入有效的邮箱地址','Please enter a valid email address')}</small>
+          </div>
+
+          <div class="field" data-f="team">
+            <label for="vfTeam">${tr('你支持的球队','Your team')}</label>
+            <select class="select" id="vfTeam" name="team">
+              <option value="">${tr('请选择一支球队','Select a team')}</option>
+              ${TEAMS.slice().sort((a, b) => pct(b) - pct(a)).map(t => `<option value="${t.abbr}">${esc(fullName(t))} (${t.w}-${t.l})</option>`).join('')}
+            </select>
+            <small class="err">${tr('请选择一支球队','Please pick a team')}</small>
+          </div>
+
+          <fieldset class="field" data-f="mvp">
+            <legend>${tr('本周 MVP（单选）','MVP of the week (single choice)')}</legend>
+            <div class="choice-row">
+              ${FZ_CANDS().map(p => `<label class="choice"><input type="radio" name="mvp" value="${esc(p.nameEn)}" /><span>${esc(nm(p))}</span></label>`).join('')}
+            </div>
+            <small class="err">${tr('请选择一位球员','Please choose one player')}</small>
+          </fieldset>
+
+          <fieldset class="field" data-f="tags">
+            <legend>${tr('你最喜欢哪些板块（可多选）','Which sections do you like? (multi)')}</legend>
+            <div class="choice-row">
+              ${FZ_TAGS.map(x => `<label class="choice"><input type="checkbox" name="tags" value="${x.k}" /><span>${esc(tr(x.zh, x.en))}</span></label>`).join('')}
+            </div>
+            <small class="err">${tr('至少选择一个板块','Pick at least one section')}</small>
+          </fieldset>
+
+          <div class="field" data-f="comment">
+            <label for="vfComment">${tr('想说的话','Comment')} <span class="hint">${tr('选填，最多 140 字','optional, 140 chars max')}</span></label>
+            <textarea class="textarea" id="vfComment" name="comment" maxlength="140"
+                      placeholder="${tr('说说你对这个赛季的判断……','Say something about this season…')}" data-ph-zh="说说你对这个赛季的判断……" data-ph-en="Say something about this season…"></textarea>
+            <span class="counter"><span id="vfCount">0</span>/140</span>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">
+              ${tr('提交投票','Submit vote')}
+              <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <button class="btn btn-ghost" type="reset">${tr('清空','Reset')}</button>
+          </div>
+          <div class="form-ok" id="vfOk"></div>
+        </form>
+
+        <div class="chart-card">
+          <h4>${tr('MVP 票数（Canvas 绘制）','MVP votes (drawn on canvas)')}</h4>
+          <p class="sub">${tr('每提交一次，图表即时重绘；数据来自右侧表格的本地记录。','Every submission redraws the chart from the local records in the table below.')}</p>
+          <canvas id="voteChart" height="230" aria-label="MVP vote chart" role="img"></canvas>
+          <div class="vote-total">
+            <div><b id="fzTotal">0</b><span>${tr('总票数','total votes')}</span></div>
+            <div><b id="fzTop">—</b><span>${tr('暂列第一','current leader')}</span></div>
+            <div><b id="fzFans">0</b><span>${tr('参与人数','fans voted')}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap vote-table">
+        <table>
+          <thead>
+            <tr>
+              <th data-k="ts" class="sorted" style="width:150px"><span>${tr('时间','Time')}</span><span class="arw">▼</span></th>
+              <th data-k="name" style="width:26%"><span>${tr('球迷','Fan')}</span></th>
+              <th data-k="team" style="width:22%"><span>${tr('支持球队','Team')}</span></th>
+              <th style="width:26%"><span>${tr('MVP 选择','MVP vote')}</span></th>
+              <th><span>${tr('喜爱板块','Liked')}</span></th>
+            </tr>
+          </thead>
+          <tbody id="voteBody"></tbody>
+        </table>
+      </div>
+      <div class="note-line"><b>${tr('数据说明','Data note')}</b><span>${tr('投票记录保存在浏览器 localStorage，标注 sample 的 6 条为示例记录，用于让图表与表格在首次打开时就有内容。','Records live in localStorage. The six rows marked sample are pre-filled so the table and chart are not empty on first load.')}</span></div>
+    </section>
+  </div>`;
+}
+
+function drawVoteChart(list) {
+  const cv = document.getElementById('voteChart');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const W = Math.max(rect.width, 260), H = 230;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const cs = getComputedStyle(document.body);
+  const muted = (cs.getPropertyValue('--muted') || '#8391AC').trim();
+  const line = (cs.getPropertyValue('--line') || 'rgba(255,255,255,.1)').trim();
+
+  const cands = FZ_CANDS();
+  const counts = cands.map(p => list.filter(v => v.mvp === p.nameEn).length);
+  const max = Math.max(1, Math.max.apply(null, counts));
+  const padL = Math.min(126, W * 0.36), padR = 52, top = 14;
+  const rowH = (H - top * 2) / cands.length;
+
+  cands.forEach((p, i) => {
+    const y = top + i * rowH + rowH / 2;
+    ctx.fillStyle = muted;
+    ctx.font = '12px "Noto Sans SC", system-ui, sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const label = (LANG === 'zh' ? p.name : p.nameEn);
+    ctx.fillText(label.length > 15 ? label.slice(0, 15) + '…' : label, padL - 12, y);
+
+    const bw = W - padL - padR;
+    ctx.fillStyle = line;
+    roundRect(ctx, padL, y - 7, bw, 14, 7); ctx.fill();
+
+    const w = Math.max(8, bw * (counts[i] / max));
+    const g = ctx.createLinearGradient(padL, 0, padL + w, 0);
+    const isTop = max > 0 && counts[i] === max;
+    g.addColorStop(0, isTop ? '#B98A12' : '#C8102E');
+    g.addColorStop(1, isTop ? '#FDB927' : '#ED3A52');
+    ctx.fillStyle = g;
+    roundRect(ctx, padL, y - 7, w, 14, 7); ctx.fill();
+
+    ctx.fillStyle = '#FDB927';
+    ctx.font = '700 14px "Barlow Condensed", Impact, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(String(counts[i]), W - padR + 12, y);
+  });
+}
+
+const voteState = { k: 'ts', dir: -1 };
+function renderVoteTable(list) {
+  const $body = jQuery('#voteBody');
+  if (!$body.length) return;
+  const arr = list.slice().sort((a, b) => {
+    const x = a[voteState.k], y = b[voteState.k];
+    if (voteState.k === 'ts') return (x - y) * voteState.dir;
+    return String(x).localeCompare(String(y)) * voteState.dir;
+  });
+  $body.empty();
+  if (!arr.length) {
+    $body.append(jQuery('<tr>').append(
+      jQuery('<td>').attr('colspan', 5).append(
+        jQuery('<div>').addClass('empty').append(
+          jQuery('<strong>').text(tr('还没有投票', 'No votes yet')),
+          jQuery('<span>').text(tr('提交第一票试试', 'Be the first to vote'))
+        )
+      )
+    ));
+    return;
+  }
+  jQuery.each(arr, function (_, v) {
+    const $tr = jQuery('<tr>');
+    $tr.append(jQuery('<td>').addClass('mono').css('color', 'var(--muted)').text(voteTime(v.ts)));
+    const $fan = jQuery('<td>').append(
+      jQuery('<span>').addClass('player-cell').append(
+        crest(v.team),
+        jQuery('<span>').text(v.name).append(v.sample ? jQuery('<span>').addClass('tag-sample').text('sample') : null)
+      )
+    );
+    $tr.append($fan);
+    $tr.append(jQuery('<td>').text(nm(teamBy(v.team))));
+    $tr.append(jQuery('<td>').addClass('num gold-v').attr('data-mvp', v.mvp).text(v.mvp));
+    $tr.append(jQuery('<td>').text((v.tags || []).map(k => {
+      const t = FZ_TAGS.filter(x => x.k === k)[0];
+      return t ? tr(t.zh, t.en) : k;
+    }).join(' · ')));
+    $body.append($tr);
+  });
+}
+
+function initVote() {
+  if (!jQuery('#voteForm').length) return;
+  if (typeof window.jQuery === 'undefined') {
+    jQuery('#voteForm').find('button,input,select,textarea').prop('disabled', true);
+    jQuery('.chart-card').find('#voteChart').replaceWith(
+      jQuery('<p>').addClass('sub').text(tr('jQuery 未能加载（离线或无网络），表单与图表已停用，其余页面不受影响。', 'jQuery failed to load, so the form and chart are disabled. The rest of the site still works.'))
+    );
+    return;
+  }
+  jQuery(window).off('resize.vote');
+  let list = votesLoad();
+
+  const refresh = () => {
+    renderVoteTable(list);
+    drawVoteChart(list);
+    const top = FZ_CANDS().map(p => ({ p, n: list.filter(v => v.mvp === p.nameEn).length }))
+      .sort((a, b) => b.n - a.n)[0];
+    jQuery('#fzTotal').text(list.length);
+    jQuery('#fzFans').text(new Set(list.map(v => v.email || v.name)).size);
+    jQuery('#fzTop').text(top && top.n ? nm(top.p) : '—');
+  };
+  refresh();
+
+  // 选项高亮
+  jQuery('#voteForm').on('change', 'input[type=radio], input[type=checkbox]', function () {
+    const name = this.name;
+    if (this.type === 'radio') {
+      jQuery(`input[name="${name}"]`).each(function () { jQuery(this).closest('.choice').toggleClass('on', this.checked); });
+    } else {
+      jQuery(this).closest('.choice').toggleClass('on', this.checked);
+    }
+    jQuery(this).closest('.field').removeClass('invalid');
+  });
+
+  // 字数计数
+  jQuery('#vfComment').on('input', function () {
+    jQuery('#vfCount').text(jQuery(this).val().length);
+  });
+
+  // 提交校验
+  jQuery('#voteForm').on('submit', function (e) {
+    e.preventDefault();
+    const $form = jQuery(this);
+    let ok = true;
+    const fail = sel => { $form.find(sel).addClass('invalid'); ok = false; };
+
+    const name = jQuery.trim(jQuery('#vfName').val());
+    const email = jQuery.trim(jQuery('#vfEmail').val());
+    const team = jQuery('#vfTeam').val();
+    const mvp = $form.find('input[name=mvp]:checked').val();
+    const tags = $form.find('input[name=tags]:checked').map(function () { return this.value; }).get();
+    const comment = jQuery.trim(jQuery('#vfComment').val());
+
+    $form.find('.field').removeClass('invalid');
+    if (name.length < 2) fail('[data-f=name]');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fail('[data-f=email]');
+    if (!team) fail('[data-f=team]');
+    if (!mvp) fail('[data-f=mvp]');
+    if (!tags.length) fail('[data-f=tags]');
+
+    if (!ok) {
+      $form.find('.field.invalid').first().find('input, select, textarea').trigger('focus');
+      toast(tr('请先补全标红的字段', 'Please fix the highlighted fields'));
+      return;
+    }
+
+    list.push({
+      id: Date.now(), name, email: maskEmail(email), team, mvp, tags, comment,
+      ts: Date.now(), sample: false
+    });
+    votesSave(list);
+    refresh();
+    this.reset();
+    jQuery('#vfCount').text('0');
+    jQuery('.choice').removeClass('on');
+    jQuery('#vfOk')
+      .html(tr(
+        '投票已记录 —— 你的选择是 <b>' + nm(teamBy(team)) + '</b> ／ MVP <b>' + mvp + '</b>，已同步到下方表格与图表。',
+        'Vote saved — you picked <b>' + nm(teamBy(team)) + '</b> and MVP <b>' + mvp + '</b>. The table and chart are updated.'
+      ))
+      .stop(true, true).slideDown(220);
+    setTimeout(() => jQuery('#vfOk').slideUp(260), 5200);
+    toast(tr('投票成功', 'Vote recorded'));
+  });
+
+  // 重置
+  jQuery('#voteForm').on('reset', function () {
+    setTimeout(() => {
+      jQuery('.choice').removeClass('on');
+      jQuery(this).find('.field').removeClass('invalid');
+      jQuery('#vfCount').text('0');
+      jQuery('#vfOk').hide();
+    }, 0);
+  });
+
+  // 表头排序
+  jQuery('.vote-table thead th[data-k]').on('click', function () {
+    const k = jQuery(this).data('k');
+    if (voteState.k === k) voteState.dir *= -1;
+    else { voteState.k = k; voteState.dir = -1; }
+    jQuery('.vote-table thead th').removeClass('sorted').find('.arw').text('▼');
+    jQuery(this).addClass('sorted').find('.arw').text(voteState.dir === -1 ? '▼' : '▲');
+    renderVoteTable(list);
+  });
+
+  jQuery(window).on('resize.vote', function () { drawVoteChart(list); });
+}
+
+/* ============================================================
+   PART 5 · 赛程
+   ============================================================ */
+function viewSchedule() {
+  return `
+  <div class="wrap">
+    <section class="section" style="padding-bottom:20px">
+      <div class="eyebrow"><span>SCHEDULE &amp; SCORES</span></div>
+      <h2 class="section-title" style="font-size:clamp(28px,4vw,42px)">${tr('赛程与比分','Schedule & scores')}</h2>
+      <p class="section-sub">${tr('按日期查看 · 点击比赛卡片查看技术统计（示例）','Filter by date · tap a game for the box score (sample)')}</p>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="countdown reveal">
+        <div class="cd-left">
+          <span>NEXT TIP-OFF</span>
+          <strong id="cdTitle">--</strong>
+          <em id="cdMeta">--</em>
+        </div>
+        <div class="cd-clock">
+          <div class="cd-unit"><b class="mono" id="cdD">--</b><i>DAYS</i></div>
+          <div class="cd-unit"><b class="mono" id="cdH">--</b><i>HRS</i></div>
+          <div class="cd-unit"><b class="mono" id="cdM">--</b><i>MIN</i></div>
+          <div class="cd-unit"><b class="mono" id="cdS">--</b><i>SEC</i></div>
+        </div>
+      </div>
+
+      <div class="filters reveal">
+        <div class="tabs" id="schedTabs">
+          <button class="tab active" data-day="today"><span>${tr('今天','Today')}</span></button>
+          <button class="tab" data-day="tomorrow"><span>${tr('明天','Tomorrow')}</span></button>
+          <button class="tab" data-day="week"><span>${tr('本周','This week')}</span></button>
+        </div>
+        <span style="font-size:12.5px;color:var(--muted)">${tr('共','Total')} <b class="mono" id="schedCount">8</b> ${tr('场','games')}</span>
+      </div>
+
+      <div class="chips" id="schedState">
+        <button class="chip active" data-st="all">${tr('全部','All games')}</button>
+        <button class="chip" data-st="live">${tr('进行中','Live')}</button>
+        <button class="chip" data-st="final">${tr('已完场','Final')}</button>
+        <button class="chip" data-st="upcoming">${tr('未开始','Upcoming')}</button>
+      </div>
+
+      <div class="games-grid" id="schedList"></div>
+      <div class="note-line"><b>${tr('数据说明','Data note')}</b><span>${tr('今日比分截至北京时间 11:30，进行中的比赛仍在继续。','Scores are current as of 11:30 UTC+8; live games are still in progress.')}</span></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head reveal"><div>
+        <h2 class="section-title">${tr('接下来看什么','What to watch next')}</h2>
+        <p class="section-sub">${tr('三场值得关注的对话','Three matchups worth your time')}</p>
+      </div></div>
+      <div class="games-grid">
+        ${[
+          { t:['西部第一客场挑战东部','West leaders head to Cleveland'], d:['马刺 21-5 领跑西部，客场挑战骑士，考验的是他们的半场进攻。','The 21-5 Spurs hit the road in Cleveland, where their half-court offense gets tested.'], a:'CLE', b:'SAS', when:'12/16 09:00' },
+          { t:['掘金 vs 开拓者','Nuggets vs Trail Blazers'], d:['两队战绩接近，这场直接关系到西部中段的排位。','Both teams sit in the crowded middle of the West, so this one matters.'], a:'POR', b:'DEN', when:'12/16 12:00' },
+          { t:['太阳客场挑战活塞','Suns visit Detroit'], d:['活塞 15-9 位列东部前四，主场面对太阳是一次成色检验。','At 15-9 Detroit is a top-four side in the East; hosting Phoenix is a real test.'], a:'DET', b:'PHX', when:'12/17 08:00' }
+        ].map(x => `
+          <article class="card game-card reveal">
+            <div class="game-top"><span>${esc(tr(x.t[0], x.t[1]))}</span><span>${x.when}</span></div>
+            <div class="game-teams">
+              <div class="game-row">${crest(x.a)}<span class="game-team"><strong>${esc(fullName(teamBy(x.a)))}</strong><span>${x.a} · ${teamBy(x.a).w}-${teamBy(x.a).l}</span></span></div>
+              <div class="game-row">${crest(x.b)}<span class="game-team"><strong>${esc(fullName(teamBy(x.b)))}</strong><span>${x.b} · ${teamBy(x.b).w}-${teamBy(x.b).l}</span></span></div>
+            </div>
+            <div class="game-foot"><span>${esc(tr(x.d[0], x.d[1]))}</span></div>
+          </article>`).join('')}
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ============================================================
+   PART 6 · 球队
+   ============================================================ */
+function viewTeams() {
+  return `
+  <div class="wrap">
+    <section class="section" style="padding-bottom:20px">
+      <div class="eyebrow"><span>30 TEAMS</span></div>
+      <h2 class="section-title" style="font-size:clamp(28px,4vw,42px)">${tr('球队名录','Team directory')}</h2>
+      <p class="section-sub">${tr('东西部各 15 支 · 战绩截至 2026 年 12 月 14 日','15 teams per conference · records through 14 Dec 2026')}</p>
+    </section>
+    <section class="section" style="padding-top:0">
+      <div class="filters">
+        <div class="tabs" id="teamTabs">
+          <button class="tab active" data-conf="all"><span>${tr('全部','All')}</span></button>
+          <button class="tab" data-conf="东"><span>${tr('东部','East')}</span></button>
+          <button class="tab" data-conf="西"><span>${tr('西部','West')}</span></button>
+        </div>
+        <input id="teamSearch" type="search" placeholder="${tr('输入球队名或缩写，如 湖人 / LAL','Team name or code, e.g. Lakers / LAL')}"
+          data-ph-zh="输入球队名或缩写，如 湖人 / LAL" data-ph-en="Team name or code, e.g. Lakers / LAL"
+          style="height:38px;padding:0 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);outline:none;font-size:13px;width:280px" />
+        <span style="font-size:12.5px;color:var(--muted)">${tr('共','Total')} <b class="mono" id="teamCount">30</b> ${tr('支','teams')}</span>
+      </div>
+      <div class="teams-grid" id="teamList"></div>
+      <div class="note-line"><b>${tr('数据说明','Data note')}</b><span>${tr('战绩与分区排名截至 12 月 14 日，按胜率排序。','Records and seeds through 14 Dec, sorted by win percentage.')}</span></div>
+    </section>
+  </div>`;
+}
+
+/* ============================================================
+   PART 7 · 球员榜
+   ============================================================ */
+function viewPlayers() {
+  return `
+  <div class="wrap">
+    <section class="section" style="padding-bottom:20px">
+      <div class="eyebrow"><span>STAT LEADERS</span></div>
+      <h2 class="section-title" style="font-size:clamp(28px,4vw,42px)">${tr('球员数据榜','Player rankings')}</h2>
+      <p class="section-sub">${tr('2026-27 常规赛 · 截至 12 月 14 日 · 点击表头切换排序','2026-27 regular season · through 14 Dec · tap a header to sort')}</p>
+    </section>
+    <section class="section" style="padding-top:0">
+      <div class="filters">
+        <div class="tabs" id="plTabs">
+          <button class="tab active" data-cat="pts"><span>${tr('得分','Points')}</span></button>
+          <button class="tab" data-cat="reb"><span>${tr('篮板','Rebounds')}</span></button>
+          <button class="tab" data-cat="ast"><span>${tr('助攻','Assists')}</span></button>
+          <button class="tab" data-cat="three"><span>${tr('三分','3-pointers')}</span></button>
+        </div>
+        <input id="plSearch" type="search" placeholder="${tr('搜索球员或球队','Search player or team')}"
+          data-ph-zh="搜索球员或球队" data-ph-en="Search player or team"
+          style="height:38px;padding:0 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);outline:none;font-size:13px;width:240px" />
+      </div>
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:64px"><span>#</span></th>
+              <th style="width:26%"><span>${tr('球员','Player')}</span></th>
+              <th style="width:160px"><span>${tr('球队','Team')}</span></th>
+              <th data-sort="gp" style="width:92px"><span>${tr('出场','GP')}</span><span class="arw">▼</span></th>
+              <th data-sort="v" class="sorted" style="width:112px"><span>${tr('场均','AVG')}</span><span class="arw">▼</span></th>
+              <th style="width:30%"><span>${tr('对比','Scale')}</span></th>
+            </tr>
+          </thead>
+          <tbody id="plBody"></tbody>
+        </table>
+      </div>
+      <div class="note-line"><b>${tr('数据来源','Source')}</b><span>${tr('公开球员数据、ESPN 与公开赛果汇总；出场场次缺失的球员用“—”标注。','Compiled from public player stats, ESPN and public game data; missing games played are shown as “—”.')}</span></div>
+    </section>
+  </div>`;
+}
+
+/* ============================================================
+   PART 9 · 球员表格
+   ============================================================ */
+const playerState = { cat:'pts', sort:'v', dir:-1, q:'' };
+function renderPlayerTable() {
+  const body = $('#plBody');
+  if (!body) return;
+  let list = (LEADERS[playerState.cat] || []).slice();
+  if (playerState.q.trim()) {
+    const q = playerState.q.toLowerCase().trim();
+    list = list.filter(p =>
+      p.name.includes(playerState.q.trim()) ||
+      p.nameEn.toLowerCase().includes(q) ||
+      p.team.toLowerCase().includes(q) ||
+      teamBy(p.team).name.includes(playerState.q.trim()) ||
+      (teamBy(p.team).nameEn || '').toLowerCase().includes(q)
+    );
+  }
+  list.sort((a, b) => {
+    const av = a[playerState.sort] == null ? -1 : a[playerState.sort];
+    const bv = b[playerState.sort] == null ? -1 : b[playerState.sort];
+    return (av - bv) * playerState.dir;
+  });
+  if (!list.length) {
+    body.innerHTML = `<tr><td colspan="6"><div class="empty"><strong>${tr('没有匹配的球员','No matching players')}</strong><span>${tr('试试其他关键词','Try another keyword')}</span></div></td></tr>`;
+    return;
+  }
+  const unit = { pts:tr('分','PPG'), reb:tr('板','RPG'), ast:tr('助','APG'), three:tr('记','3PM') }[playerState.cat];
+  const vals = list.map(p => p.v);
+  const maxV = Math.max.apply(null, vals), base = Math.min.apply(null, vals) * 0.9;
+  body.innerHTML = list.map((p, i) => `
+    <tr>
+      <td class="rank"><span class="rank-badge ${i < 3 ? 'g' + (i + 1) : ''}">${pad2(i + 1)}</span></td>
+      <td><span class="player-cell">${avatarOf(p.name, p.nameEn, p.team)}<span>${esc(tr(p.name, p.nameEn))}</span></span></td>
+      <td><span class="player-cell">${crest(p.team)}<span>${esc(nm(teamBy(p.team)))}</span></span></td>
+      <td class="num">${p.gp == null ? '—' : p.gp}</td>
+      <td class="num gold-v">${p.v.toFixed(1)}<span style="font-size:10px;color:var(--muted);margin-left:3px">${unit}</span></td>
+      <td><span class="mini-bar"><i style="width:${(((p.v - base) / (maxV - base)) * 100).toFixed(1)}%"></i></span></td>
+    </tr>`).join('');
+  $$('thead th').forEach(th => {
+    th.classList.toggle('sorted', th.dataset.sort === playerState.sort);
+    const a = $('.arw', th);
+    if (a) a.textContent = th.dataset.sort === playerState.sort ? (playerState.dir === -1 ? '▼' : '▲') : '▼';
+  });
+}
+
+/* ============================================================
+   PART 9.5 · 球员个人展示：Kyrie Irving
+   ============================================================ */
+const KV = {
+  name:['凯里·欧文','Kyrie Irving'],
+  stats:[
+    ['23.6','PPG',['场均得分','Points']],
+    ['5.7','APG',['场均助攻','Assists']],
+    ['4.0','RPG',['场均篮板','Rebounds']],
+    ['47.2%','FG%',['投篮命中率','Field goal']],
+    ['39.3%','3P%',['三分命中率','Three-point']],
+    ['88.5%','FT%',['罚球命中率','Free throw']]
+  ],
+  radar:[
+    { zh:'控球', en:'Handles', v:97 },
+    { zh:'终结', en:'Finishing', v:94 },
+    { zh:'投射', en:'Shooting', v:91 },
+    { zh:'组织', en:'Playmaking', v:88 },
+    { zh:'关键球', en:'Clutch', v:96 },
+    { zh:'防守', en:'Defense', v:76 }
+  ]
+};
+function viewKyrie() {
+  const career = [
+    { y:'2011', t:['克利夫兰骑士 · 状元秀','Cleveland Cavaliers · No.1 pick'],
+      d:['首轮第一顺位被骑士选中，新秀赛季场均 18.5 分 5.4 助攻。','Taken first overall by Cleveland; averaged 18.5 points and 5.4 assists as a rookie.'] },
+    { y:'2012', t:['年度最佳新秀','Rookie of the Year'],
+      d:['以压倒性票数当选最佳新秀，并入选最佳新秀一阵。','Named Rookie of the Year and a unanimous All-Rookie First Team pick.'] },
+    { y:'2014', t:['全明星 MVP · 世界杯冠军','All-Star MVP · World Cup gold'],
+      d:['全明星赛 31 分 14 助攻当选 MVP；夏天随美国队夺得世界杯冠军并获赛事 MVP。','31 points and 14 assists earned All-Star MVP; he then won World Cup gold and tournament MVP in the summer.'] },
+    { y:'2016', t:['总冠军 · 里约奥运金牌','Champion · Rio gold'],
+      d:['抢七战在库里面前投进反超三分，帮助骑士完成 1-3 逆转；随后随队拿下奥运金牌。','His go-ahead three over Curry in Game 7 sealed a 1-3 comeback; Olympic gold in Rio followed.'] },
+    { y:'2017 – 2019', t:['波士顿凯尔特人','Boston Celtics'],
+      d:['两个赛季均入选全明星，2018 年带队打进东部决赛。','Two All-Star seasons, including a run to the 2018 Eastern Conference Finals.'] },
+    { y:'2019 – 2023', t:['布鲁克林篮网','Brooklyn Nets'],
+      d:['与杜兰特组成双核，多次打出队史级别的单场得分表演。','Paired with Durant and produced some of the highest-scoring nights in franchise history.'] },
+    { y:'2023 –', t:['达拉斯独行侠','Dallas Mavericks'],
+      d:['与东契奇组成后场双核，2024 年一路打进总决赛。','Formed a backcourt with Dončić and reached the 2024 Finals.'] }
+  ];
+  const moments = [
+    { tag:'2016 · FINALS G7', h:['那记三分','The shot'],
+      p:['总决赛抢七最后 53 秒，面对库里投进反超三分，成为骑士 1-3 逆转的最后一击。','With 53 seconds left in Game 7 he rose over Curry for the go-ahead three — the final blow of a 1-3 comeback.'] },
+    { tag:'2014 · ALL-STAR', h:['全明星 MVP','All-Star MVP'],
+      p:['新奥尔良全明星赛 31 分 14 助攻，第一次拿到全明星赛最有价值球员。','31 points and 14 assists in New Orleans earned him his first All-Star Game MVP.'] },
+    { tag:'2016 · RIO', h:['奥运金牌','Olympic gold'],
+      p:['随美国男篮夺得里约奥运金牌，决赛阶段承担主要持球任务。','Won gold with Team USA in Rio, running the offence through the medal rounds.'] },
+    { tag:'CRAFT', h:['控球艺术','The handle'],
+      p:['被公认为联盟历史级别的控球手，变向、犹豫步与终结手感是他的招牌。','Widely regarded as one of the best ball-handlers ever — crossovers, hesitations and touch around the rim.'] }
+  ];
+  return `
+  <section class="pq-hero">
+    <div class="pq-bg"><img src="${pic('IMG_KYRIE')}" alt="" /></div>
+    <div class="pq-inner wrap">
+      <div class="pq-main">
+        <div class="eyebrow" style="color:var(--gold)"><span>PLAYER SPOTLIGHT</span></div>
+        <h1 class="pq-name">Kyrie<span>Irving</span></h1>
+        <p class="pq-cn" data-zh="凯里 · 欧文" data-en="KYRIE IRVING">凯里 · 欧文</p>
+        <div class="pq-meta">
+          <span class="num-tag">11</span>
+          <span>${tr('控球后卫','POINT GUARD')}</span>
+          <span>·</span>
+          <span>${tr('达拉斯独行侠','DALLAS MAVERICKS')}</span>
+        </div>
+        <div class="pq-tags">
+          <span>2011 #1 PICK</span><span>2012 ROY</span><span>2016 CHAMPION</span><span>ALL-STAR</span><span>OLYMPIC GOLD</span>
+        </div>
+        <div class="pq-actions">
+          <a class="btn btn-gold" href="#/vote">${tr('为他投一票','Vote for Kyrie')}</a>
+          <a class="btn btn-ghost" href="#kv-career">${tr('职业生涯','Career')}</a>
+        </div>
+      </div>
+      <div class="pq-num" aria-hidden="true">11</div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="section" style="padding-top:40px;padding-bottom:8px">
+      <div class="pq-stats reveal">
+        ${KV.stats.map(s => `
+          <div class="pq-stat">
+            <strong>${s[0]}</strong>
+            <span>${s[1]} · ${esc(tr(s[2][0], s[2][1]))}</span>
+          </div>`).join('')}
+      </div>
+      <div class="note-line"><b>${tr('数据说明','Data note')}</b><span>${tr('生涯常规赛近似均值，用于展示排版；评分为主观球探打分，非官方数据。','Approximate regular-season career averages for layout purposes; the skill ratings are a subjective scouting profile, not official data.')}</span></div>
+    </section>
+
+    <section class="section" style="padding-top:32px">
+      <div class="pq-grid">
+        <div class="panel-box reveal">
+          <h3>${tr('能力画像','Skill profile')}</h3>
+          <p class="sub">${tr('六维评分 · Canvas 雷达图','Six-axis rating · drawn on canvas')}</p>
+          <canvas id="skillRadar" width="520" height="300" aria-label="Kyrie Irving skill radar chart" role="img"></canvas>
+          <p class="sub" style="margin:10px 0 0">${tr('评分越高越接近同类顶级水平，满分 100。','Closer to 100 means closer to elite at his position.')}</p>
+          <div class="kv-facts">
+            ${[['身高 / HEIGHT','1.88 m'],['体重 / WEIGHT','88 kg'],['出生 / BORN','1992 · Melbourne'],['选秀 / DRAFT','2011 · No.1'],['球衣 / JERSEY','11']]
+              .map(f => `<div><span>${f[0]}</span><b>${f[1]}</b></div>`).join('')}
+          </div>
+        </div>
+        <div class="panel-box reveal" id="kv-career">
+          <h3>${tr('职业生涯','Career path')}</h3>
+          <p class="sub">${tr('2011 至今 · 关键节点','2011 to now · key milestones')}</p>
+          <div class="kv-timeline">
+            ${career.map(c => `
+              <div class="kv-item">
+                <b>${c.y}</b>
+                <strong>${esc(tr(c.t[0], c.t[1]))}</strong>
+                <span>${esc(tr(c.d[0], c.d[1]))}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:12px">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow"><span>SIGNATURE MOMENTS</span></div>
+          <h2 class="section-title">${tr('职业生涯名场面','Signature moments')}</h2>
+          <p class="section-sub">${tr('四幕，四个理由','Four scenes, four reasons')}</p>
+        </div>
+        <a class="link-more" href="#/players"><span>${tr('看数据榜','Stat leaders')}</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+      <div class="moment-grid">
+        ${moments.map(m => `
+          <article class="moment reveal">
+            <em>${m.tag}</em>
+            <h4>${esc(tr(m.h[0], m.h[1]))}</h4>
+            <p>${esc(tr(m.p[0], m.p[1]))}</p>
+          </article>`).join('')}
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="cta-band reveal">
+        <div>
+          <h3>${tr('把这一票投给他','Cast your MVP vote')}</h3>
+          <p>${tr('互动区里可以选本周 MVP，提交后表格和票数图表都会实时更新。','In the Fan Zone you can pick this week\'s MVP — the table and the vote chart update the moment you submit.')}</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-gold" href="#/vote">${tr('去投票','Vote now')}</a>
+          <a class="btn btn-ghost" href="#/home">${tr('回到首页','Back home')}</a>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* 雷达图：Canvas 六维评分 */
+function initKyrie() {
+  const cv = $('#skillRadar');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const axes = KV.radar;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = cv.clientWidth || 520, h = cv.clientHeight || 300;
+  cv.width = w * dpr; cv.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cx = w / 2, cy = h / 2 + 4;
+  const R = Math.min(w / 2 - 78, h / 2 - 40);
+  const n = axes.length;
+  const ang = i => -Math.PI / 2 + i * (Math.PI * 2 / n);
+  const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function frame(progress) {
+    ctx.clearRect(0, 0, w, h);
+    for (let ring = 1; ring <= 4; ring++) {
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const p = pt(i, R * ring / 4);
+        i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = `rgba(255,255,255,${ring === 4 ? 0.22 : 0.09})`;
+      ctx.lineWidth = 1; ctx.stroke();
+    }
+    for (let i = 0; i < n; i++) {
+      const p = pt(i, R);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p[0], p[1]);
+      ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.stroke();
+      const lp = pt(i, R + 22);
+      lp[0] = Math.max(18, Math.min(w - 18, lp[0]));
+      ctx.font = '600 11px "Noto Sans SC", system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(214,223,240,.86)';
+      ctx.textAlign = Math.abs(lp[0] - cx) < 12 ? 'center' : (lp[0] > cx ? 'left' : 'right');
+      ctx.textBaseline = 'middle';
+      ctx.fillText((LANG === 'zh' ? axes[i].zh : axes[i].en) + ' ' + axes[i].v, lp[0], lp[1]);
+    }
+    const pts = axes.map((a, i) => pt(i, R * (a.v / 100) * progress));
+    const g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    g.addColorStop(0, 'rgba(200,16,46,.42)');
+    g.addColorStop(1, 'rgba(253,185,39,.34)');
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(253,185,39,.92)'; ctx.lineWidth = 2; ctx.stroke();
+    pts.forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#FDB927'; ctx.fill();
+    });
+  }
+  if (reduced) { frame(1); return; }
+  const t0 = performance.now(), dur = 900;
+  const tick = now => {
+    if (!document.body.contains(cv)) return;
+    const p = Math.min(1, (now - t0) / dur);
+    frame(1 - Math.pow(1 - p, 3));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ============================================================
+   PART 10 · 路由
+   ============================================================ */
+const ROUTES = { home:viewHome, schedule:viewSchedule, teams:viewTeams, players:viewPlayers, kyrie:viewKyrie, vote:viewVote };
+let heroTimer = null, clockTimer = null, rafId = null, heroCtl = null;
+
+function clearTimers() {
+  if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  heroCtl = null;
+}
+function currentRoute() {
+  const h = location.hash.replace(/^#\/?/, '') || 'home';
+  const n = h.split('?')[0];
+  return ROUTES[n] ? n : 'home';
+}
+const TITLES = {
+  home:['篮球国度 · 球迷演示站 | HOOP NATION','HOOP NATION · Fan-made demo'],
+  schedule:['赛程比分 | HOOP NATION','Scores & schedule | HOOP NATION'],
+  teams:['球队名录 | HOOP NATION','Teams | HOOP NATION'],
+  players:['球员数据榜 | HOOP NATION','Player rankings | HOOP NATION'],
+  kyrie:['凯里·欧文 | HOOP NATION','Kyrie Irving | HOOP NATION'],
+  vote:['互动投票 | HOOP NATION','Fan zone | HOOP NATION']
+};
+
+function render() {
+  const route = currentRoute();
+  clearTimers();
+  const view = $('#view');
+  view.innerHTML = ROUTES[route]();
+  view.classList.remove('view-enter');
+  void view.offsetWidth;
+  view.classList.add('view-enter');
+  $$('.nav-link').forEach(a => {
+    const on = a.dataset.route === route;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  document.title = TITLES[route][LANG === 'zh' ? 0 : 1];
+  applyLang();
+  observeReveals();
+  window.scrollTo({ top:0, behavior:'auto' });
+  onScroll();
+
+  if (route === 'home') { initHero(); initCountdown(); animateBars(); initCanvas(); initCountUp(); }
+  if (route === 'schedule') { initSchedule(); initCountdown(); }
+  if (route === 'teams') initTeams();
+  if (route === 'players') initPlayers();
+  if (route === 'kyrie') initKyrie();
+  if (route === 'vote') initVote();
+}
+
+/* ============================================================
+   PART 11 · 交互
+   ============================================================ */
+function initHero() {
+  const slides = $$('.slide'), dots = $$('.hero-dot');
+  if (!slides.length) return;
+  let idx = 0, paused = false;
+  function go(n) {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    dots.forEach((d, i) => {
+      d.classList.remove('active');
+      if (i === idx) { void d.offsetWidth; d.classList.add('active'); }
+    });
+  }
+  function restart() {
+    clearInterval(heroTimer);
+    heroTimer = setInterval(() => { if (!paused) go(idx + 1); }, 6400);
+  }
+  $('#heroNext').addEventListener('click', () => { go(idx + 1); restart(); });
+  $('#heroPrev').addEventListener('click', () => { go(idx - 1); restart(); });
+  dots.forEach(d => d.addEventListener('click', () => { go(+d.dataset.go); restart(); }));
+  const el = $('#hero');
+  el.addEventListener('mouseenter', () => { paused = true; });
+  el.addEventListener('mouseleave', () => { paused = false; });
+  let sx = 0;
+  el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive:true });
+  el.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) { go(idx + (dx < 0 ? 1 : -1)); restart(); }
+  }, { passive:true });
+  heroCtl = { next:() => { go(idx + 1); restart(); }, prev:() => { go(idx - 1); restart(); } };
+  restart();
+}
+document.addEventListener('keydown', e => {
+  if (currentRoute() !== 'home' || !heroCtl) return;
+  if ($('#modalMask').classList.contains('open')) return;
+  if (e.target.matches('input, textarea')) return;
+  if (e.key === 'ArrowRight') heroCtl.next();
+  if (e.key === 'ArrowLeft') heroCtl.prev();
+});
+
+function nextUpcoming() {
+  const now = Date.now();
+  return UPCOMING.find(g => new Date(g.iso).getTime() > now) || null;
+}
+function initCountdown() {
+  const g = nextUpcoming();
+  const titleEl = $('#cdTitle'), metaEl = $('#cdMeta');
+  let target;
+  if (g) {
+    target = new Date(g.iso);
+    if (titleEl) titleEl.textContent = `${nm(teamBy(g.home))} vs ${nm(teamBy(g.away))}`;
+    if (metaEl) metaEl.textContent = `${arenaOf(teamBy(g.home))} · ${g.date} ${g.tip}`;
+  } else {
+    target = new Date();
+    target.setDate(target.getDate() + 1);
+    target.setHours(9, 0, 0, 0);
+    if (titleEl) titleEl.textContent = tr('下一场赛程待更新', 'Next game to be announced');
+    if (metaEl) metaEl.textContent = tr('赛程以联盟公布为准', 'Schedule subject to official release');
+  }
+  function tick() {
+    const diff = target - new Date();
+    const d = Math.max(0, Math.floor(diff / 86400000));
+    const h = Math.max(0, Math.floor(diff % 86400000 / 3600000));
+    const m = Math.max(0, Math.floor(diff % 3600000 / 60000));
+    const s = Math.max(0, Math.floor(diff % 60000 / 1000));
+    const set = (id, v) => { const el = $(id); if (el) el.textContent = pad2(v); };
+    set('#cdD', d); set('#cdH', h); set('#cdM', m); set('#cdS', s);
+  }
+  tick();
+  clockTimer = setInterval(tick, 1000);
+}
+
+function animateBars() {
+  const bars = $$('.bar-fill');
+  if (!bars.length) return;
+  requestAnimationFrame(() => {
+    bars.forEach((b, i) => setTimeout(() => { b.style.width = b.dataset.w + '%'; }, 120 + i * 90));
+  });
+}
+
+function initCanvas() {
+  const canvas = $('#heroCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const ps = [];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    w = r.width; h = r.height;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function make() {
+    ps.length = 0;
+    const n = Math.min(54, Math.round(w / 24));
+    for (let i = 0; i < n; i++) {
+      ps.push({ x:Math.random() * w, y:Math.random() * h, r:Math.random() * 1.9 + .5,
+        vx:(Math.random() - .5) * .22, vy:-Math.random() * .26 - .05,
+        a:Math.random() * .5 + .12, c:Math.random() > .72 ? '253,185,39' : '255,255,255' });
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of ps) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -10) { p.y = h + 8; p.x = Math.random() * w; }
+      if (p.x < -10) p.x = w + 8;
+      if (p.x > w + 10) p.x = -8;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.c},${p.a})`; ctx.fill();
+    }
+    for (let i = 0; i < ps.length; i++) {
+      for (let j = i + 1; j < ps.length; j++) {
+        const a = ps[i], b = ps[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 110) {
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(255,255,255,${(1 - d / 110) * .08})`;
+          ctx.lineWidth = .7; ctx.stroke();
+        }
+      }
+    }
+    rafId = requestAnimationFrame(draw);
+  }
+  resize(); make();
+  if (!reduced) draw();
+  window.addEventListener('resize', () => { resize(); make(); }, { passive:true });
+}
+
+function initSchedule() {
+  const list = $('#schedList');
+  const up = UPCOMING.map(g => ({ home:g.home, away:g.away, hs:0, as:0, state:'upcoming', period:'', tip:g.tip, date:g.date }));
+  const map = {
+    today: GAMES,
+    tomorrow: up.filter(g => g.date === '12/16'),
+    week: GAMES.concat(up)
+  };
+  const st = { day:'today', filter:'all' };
+  function paint() {
+    let data = map[st.day] || map.today;
+    if (st.filter !== 'all') data = data.filter(g => g.state === st.filter);
+    list.innerHTML = data.length ? data.map(g => gameCard(g)).join('')
+      : `<div class="empty" style="grid-column:1/-1"><strong>${tr('这个筛选下没有比赛','No games in this filter')}</strong><span>${tr('换一个状态或日期试试','Try another status or day')}</span></div>`;
+    $('#schedCount').textContent = data.length;
+    observeReveals();
+  }
+  paint();
+  $('#schedTabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    $$('#schedTabs .tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    st.day = b.dataset.day;
+    paint();
+  });
+  const chips = $('#schedState');
+  if (chips) chips.addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    $$('#schedState .chip').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    st.filter = b.dataset.st;
+    paint();
+  });
+  list.addEventListener('click', e => {
+    const card = e.target.closest('.game-card');
+    if (card) openGameModal(card);
+  });
+}
+
+function openGameModal(card) {
+  const [homeAb, awayAb] = card.dataset.game.split('-');
+  const g = GAMES.concat(UPCOMING).find(x => x.home === homeAb && x.away === awayAb);
+  const h = teamBy(homeAb), a = teamBy(awayAb);
+  if (!g) return;
+  const played = g.state !== 'upcoming';
+  openModal(`
+    <div class="modal-head">
+      <div>
+        <h3>${esc(fullName(h))} vs ${esc(fullName(a))}</h3>
+        <p>${g.date} ${g.tip} · ${esc(arenaOf(h))} · ${played ? (g.state === 'live' ? esc(periodOf(g.period)) : tr('比赛结束','Final')) : tr('未开始','Upcoming')}</p>
+      </div>
+      <button class="modal-close" aria-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+        ${[[h, played ? g.hs : '—', tr('主','Home')], [a, played ? g.as : '—', tr('客','Away')]].map(function (row) {
+          const t = row[0], s = row[1], tg = row[2];
+          return `<div style="padding:18px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);text-align:center">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${esc(nm(t))} · ${tg}</div>
+            <div class="mono modal-score">${s}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:6px">${t.w}-${t.l}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.9">
+        ${tr('技术统计为示例结构，用于展示弹窗与表格渲染逻辑；比分本身取自公开赛果。',
+             'The box score below is a sample structure used to demo the modal and table rendering; the final score is taken from public results.')}
+      </p>
+      <table style="font-size:12.5px;margin-top:10px">
+        <thead><tr><th><span>${tr('项目','Metric')}</span></th><th><span>${esc(nm(h))}</span></th><th><span>${esc(nm(a))}</span></th></tr></thead>
+        <tbody>
+          ${[[tr('投篮命中率','FG%'),'47.8%','44.2%'],[tr('三分命中','3PM'),'14 / 38','11 / 35'],[tr('篮板','Rebounds'),'44','39'],[tr('助攻','Assists'),'26','23'],[tr('失误','Turnovers'),'12','15'],[tr('罚球','Free throws'),'18 / 22','20 / 25']]
+            .map(r => `<tr><td><span>${esc(r[0])}</span></td><td class="num"><span>${esc(r[1])}</span></td><td class="num"><span>${esc(r[2])}</span></td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`);
+  bindModalClose();
+}
+
+function initTeams() {
+  const list = $('#teamList');
+  const state = { conf:'all', q:'' };
+  function paint() {
+    let data = TEAMS.slice();
+    if (state.conf !== 'all') data = data.filter(t => t.conf === state.conf);
+    const raw = state.q.trim();
+    if (raw) {
+      const q = raw.toLowerCase();
+      data = data.filter(t =>
+        (t.city + t.name).indexOf(raw) > -1 ||
+        (t.cityEn + ' ' + t.nameEn).toLowerCase().indexOf(q) > -1 ||
+        t.abbr.toLowerCase().indexOf(q) > -1 ||
+        t.div.indexOf(raw) > -1
+      );
+    }
+    data.sort((a, b) => pct(b) - pct(a));
+    $('#teamCount').textContent = data.length;
+    list.innerHTML = data.length ? data.map(t => teamCard(t)).join('')
+      : `<div class="empty" style="grid-column:1/-1"><strong>${tr('没有找到这支球队','No team found')}</strong><span>${tr('换个关键词，或清空筛选条件','Try another keyword or clear the filter')}</span></div>`;
+    observeReveals();
+  }
+  paint();
+  $('#teamTabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    $$('#teamTabs .tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.conf = b.dataset.conf;
+    paint();
+  });
+  const input = $('#teamSearch');
+  let t = null;
+  input.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { state.q = input.value; paint(); }, 170);
+  });
+  list.addEventListener('click', e => {
+    const c = e.target.closest('.team-card');
+    if (c) openTeamModal(c.dataset.team);
+  });
+  list.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const c = e.target.closest('.team-card');
+      if (c) { e.preventDefault(); openTeamModal(c.dataset.team); }
+    }
+  });
+}
+
+function openTeamModal(abbr) {
+  const t = teamBy(abbr);
+  const p = pct(t).toFixed(1);
+  const rank = rankInConf(t);
+  openModal(`
+    <div class="modal-head">
+      <div style="display:flex;gap:14px;align-items:center">
+        ${crest(t.abbr, 52)}
+        <div><h3>${esc(fullName(t))}</h3><p>${t.abbr} · ${confName(t.conf)} · ${esc(divOf(t))}</p></div>
+      </div>
+      <button class="modal-close" aria-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="stats-strip" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+        <div class="stat-cell" style="padding:18px"><strong class="mono">${t.w}-${t.l}</strong><span>${tr('战绩','Record')}</span></div>
+        <div class="stat-cell" style="padding:18px"><strong class="mono">${p}%</strong><span>${tr('胜率','Win %')}</span></div>
+        <div class="stat-cell" style="padding:18px"><strong class="mono">${rank}</strong><span>${tr('分区排名','Conf. seed')}</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        ${[[tr('主场球馆','Arena'), arenaOf(t)],
+           [tr('所属分区','Division'), confName(t.conf) + ' · ' + divOf(t)],
+           [tr('总冠军次数','Championships'), String(t.titles)],
+           [tr('球队缩写','Abbreviation'), t.abbr]]
+          .map(r => `<div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px">
+            <span style="color:var(--muted)">${esc(r[0])}</span><span style="font-weight:600;text-align:right">${esc(r[1])}</span></div>`).join('')}
+      </div>
+      <div style="margin-top:18px;padding:14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8">
+        ${tr('战绩与排名截至 2026 年 12 月 14 日，未计入 12 月 15 日仍在进行的比赛。',
+             'Records and seeds are through 14 Dec 2026 and exclude games still in progress on 15 Dec.')}
+      </div>
+    </div>`);
+  bindModalClose();
+}
+
+function initPlayers() {
+  renderPlayerTable();
+  $('#plTabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b) return;
+    $$('#plTabs .tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    playerState.cat = b.dataset.cat;
+    renderPlayerTable();
+  });
+  const input = $('#plSearch');
+  let t = null;
+  input.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { playerState.q = input.value; renderPlayerTable(); }, 160);
+  });
+  $$('thead th[data-sort]').forEach(th => th.addEventListener('click', () => {
+    if (playerState.sort === th.dataset.sort) playerState.dir *= -1;
+    else { playerState.sort = th.dataset.sort; playerState.dir = -1; }
+    renderPlayerTable();
+  }));
+}
+
+/* 全局搜索 */
+$('#globalSearch').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const q = e.target.value.trim();
+  if (!q) return;
+  location.hash = '#/teams';
+  setTimeout(() => {
+    const input = $('#teamSearch');
+    if (input) { input.value = q; input.dispatchEvent(new Event('input')); }
+    toast(tr('正在搜索：', 'Searching: ') + q);
+  }, 60);
+  e.target.value = '';
+});
+
+/* 数字滚动：首页数据条 */
+function initCountUp() {
+  const cells = $$('.stat-cell strong[data-num]');
+  if (!cells.length) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const run = el => {
+    const target = +el.dataset.num;
+    if (reduce) { el.textContent = target; return; }
+    const dur = 900, t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  if (!('IntersectionObserver' in window)) { cells.forEach(run); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { run(e.target); io.unobserve(e.target); }
+  }), { threshold:.35 });
+  cells.forEach(c => io.observe(c));
+}
+
+/* 首页卡片委托 */
+document.addEventListener('click', e => {
+  const team = e.target.closest('.team-card');
+  if (team && currentRoute() === 'home') openTeamModal(team.dataset.team);
+});
+
+/* 启动 */
+renderTicker();
+applyLang();
+window.addEventListener('hashchange', render);
+window.addEventListener('load', onScroll);
+if (!location.hash) location.hash = '#/home';
+render();
+</script>
+</body>
+</html>
